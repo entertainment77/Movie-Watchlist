@@ -218,6 +218,8 @@
                     aria-label="Sort watchlist"
                     class="w-full appearance-none pl-3.5 pr-8 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
                 >
+                    <option value="recently_added">Date Added (Newest)</option>
+                    <option value="oldest_added">Date Added (Oldest)</option>
                     <option value="oldest">Release Order (Oldest)</option>
                     <option value="newest">Release Order (Newest)</option>
                     <option value="shortest">Runtime (Shortest)</option>
@@ -624,8 +626,20 @@
         const ITEMS_STORAGE_KEY = 'movie_watchlist_items_v2';
         const CHECKED_STORAGE_KEY = 'movie_watchlist_checked_v2';
         const API_KEY_STORAGE_KEY = 'movie_watchlist_omdb_key_v1';
+        const SORT_STORAGE_KEY = 'movie_watchlist_sort_v1';
         const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
         const POSTER_RETRY_MS = 24 * 60 * 60 * 1000; // 24h before retrying missing posters
+
+        const VALID_SORTS = new Set([
+            'oldest',
+            'newest',
+            'recently_added',
+            'oldest_added',
+            'shortest',
+            'longest',
+            'highest_rt',
+            'title_asc'
+        ]);
 
         const POSTER_PLACEHOLDER_HTML = `
             <div class="w-full h-full flex items-center justify-center bg-zinc-950/90 text-zinc-600">
@@ -701,11 +715,26 @@
             } catch (err) {}
         }
 
+        function loadSortState() {
+            try {
+                const stored = localStorage.getItem(SORT_STORAGE_KEY);
+                return stored && VALID_SORTS.has(stored) ? stored : 'oldest';
+            } catch (err) {
+                return 'oldest';
+            }
+        }
+
+        function saveSortState(sortValue) {
+            try {
+                localStorage.setItem(SORT_STORAGE_KEY, sortValue);
+            } catch (err) {}
+        }
+
         let watchlistItems = loadItemsState();
         let checkedIds = loadCheckedState();
         let activeFilter = 'all';
         let activeCategory = 'all';
-        let activeSort = 'oldest';
+        let activeSort = loadSortState();
         let searchQuery = '';
         let pendingDeleteId = null;
         let isFetchingPosters = false;
@@ -722,6 +751,7 @@
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const categoryFilterSelect = document.getElementById('categoryFilterSelect');
         const sortSelect = document.getElementById('sortSelect');
+        sortSelect.value = activeSort;
         const filterTabs = document.querySelectorAll('.filter-tab');
 
         // Modals
@@ -1053,6 +1083,28 @@
             return h > 0 ? `${mins} min (${h}h ${m}m)` : `${mins} min`;
         }
 
+        function getAddedOrder(item) {
+            if (typeof item.addedAt === 'number' && !isNaN(item.addedAt)) {
+                return item.addedAt;
+            }
+            // Fallback for older items saved before addedAt existed:
+            // preserves creation order via id (always older than real Date.now() timestamps)
+            return Number(item.id) || 0;
+        }
+
+        function formatAddedDate(ts) {
+            if (typeof ts !== 'number' || isNaN(ts) || ts < 1e12) return '';
+            try {
+                return new Date(ts).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            } catch (err) {
+                return '';
+            }
+        }
+
         function parseSortDate(releaseStr) {
             if (!releaseStr) return 999999;
             const s = releaseStr.trim();
@@ -1144,6 +1196,10 @@
 
             return [...filtered].sort((a, b) => {
                 switch (activeSort) {
+                    case 'recently_added':
+                        return getAddedOrder(b) - getAddedOrder(a) || b.id - a.id;
+                    case 'oldest_added':
+                        return getAddedOrder(a) - getAddedOrder(b) || a.id - b.id;
                     case 'oldest':
                         return a.sortDate - b.sortDate || a.id - b.id;
                     case 'newest':
@@ -1174,6 +1230,8 @@
             }
             emptyState.classList.add('hidden');
 
+            const showAddedDate = activeSort === 'recently_added' || activeSort === 'oldest_added';
+
             watchlistContainer.innerHTML = items.map(item => {
                 const isChecked = checkedIds.has(item.id);
                 const rtClasses = getRtBadgeClasses(item.rtTier);
@@ -1182,7 +1240,9 @@
                     ? 'bg-violet-500/15 text-violet-300 border-violet-500/25'
                     : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
 
-                const metaLine = [item.releaseLabel, item.category, item.subcategory].filter(Boolean).join(' • ');
+                const formattedAdded = showAddedDate ? formatAddedDate(item.addedAt) : '';
+                const addedLabel = formattedAdded ? `Added ${formattedAdded}` : '';
+                const metaLine = [item.releaseLabel, item.category, item.subcategory, addedLabel].filter(Boolean).join(' • ');
                 const hasPoster = Boolean(sanitizePosterUrl(item.poster));
 
                 return `
@@ -1445,7 +1505,7 @@
                 }
             } else {
                 const nextId = watchlistItems.reduce((max, i) => Math.max(max, i.id), 0) + 1;
-                targetItem = { id: nextId, ...payload };
+                targetItem = { id: nextId, addedAt: Date.now(), ...payload };
                 watchlistItems.push(targetItem);
             }
 
@@ -1555,6 +1615,7 @@
 
         sortSelect.addEventListener('change', (e) => {
             activeSort = e.target.value;
+            saveSortState(activeSort);
             renderList();
         });
 
