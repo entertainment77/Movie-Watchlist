@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Watchlist">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <title>Movie Watchlist Checklist</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        zinc: {
+                            850: '#1f1f23',
+                            925: '#111113',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0.85); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .animate-check-pop {
+            animation: checkPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <div class="flex items-center gap-2.5 mb-1">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                        </svg>
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Watchlist</h1>
+                </div>
+                <p class="text-sm text-zinc-400">Add, edit, delete, and tick off movies &amp; series. Saved automatically.</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <button
+                    id="openSettingsModalBtn"
+                    type="button"
+                    title="API Settings"
+                    aria-label="OMDb API Settings"
+                    class="inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-400 bg-zinc-900/90 hover:bg-zinc-800 hover:text-zinc-100 border border-zinc-800 transition-all duration-150 cursor-pointer"
+                >
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+                <button
+                    id="openResetModalBtn"
+                    type="button"
+                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 bg-zinc-900/90 hover:bg-rose-500/10 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/30 transition-all duration-150 cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Reset
+                </button>
+                <button
+                    id="openAddModalBtn"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-500/20 transition-all duration-150 cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Add Movie
+                </button>
+            </div>
+        </header>
+
+        <!-- Progress Card -->
+        <section class="bg-zinc-900/70 backdrop-blur-sm border border-zinc-800/80 rounded-2xl p-5 sm:p-6 mb-6 shadow-xl shadow-black/20">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-3.5">
+                <div>
+                    <div class="text-xs font-medium uppercase tracking-wider text-zinc-500 mb-1">Completion</div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="watchedCountText" class="text-2xl sm:text-3xl font-bold text-white tabular-nums">0 / 27 watched</span>
+                        <span id="watchedPercentText" class="text-sm font-semibold text-emerald-400 tabular-nums">0%</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                    <div class="px-3 py-1.5 rounded-xl bg-zinc-950/70 border border-zinc-800/80 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-zinc-400">Watched:</span>
+                        <span id="runtimeWatchedText" class="font-semibold text-zinc-100 tabular-nums">0m</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-xl bg-zinc-950/70 border border-zinc-800/80 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
+                        <span class="text-zinc-400">Remaining:</span>
+                        <span id="runtimeRemainingText" class="font-semibold text-zinc-100 tabular-nums">0m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-zinc-800/80 rounded-full overflow-hidden">
+                <div
+                    id="progressBarFill"
+                    class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300 ease-out"
+                    style="width: 0%;"
+                ></div>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-2.5">
+                Runtime totals include movies with known durations. Series and TBD titles are counted in total titles.
+            </p>
+        </section>
+
+        <!-- Controls: Search + Category Filter + Sort -->
+        <section class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+            <!-- Search Input -->
+            <div class="relative sm:col-span-5">
+                <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search title or actor..."
+                    class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all"
+                >
+                <button
+                    id="clearSearchBtn"
+                    type="button"
+                    aria-label="Clear search"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="relative sm:col-span-3">
+                <select
+                    id="categoryFilterSelect"
+                    aria-label="Filter by category"
+                    class="w-full appearance-none pl-3.5 pr-8 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
+                >
+                    <option value="all">All Categories</option>
+                    <option value="Denis Villeneuve">Denis Villeneuve</option>
+                    <option value="Random">Random</option>
+                    <option value="Actors">Actors</option>
+                    <option value="Have Nothing to Watch">Have Nothing to Watch</option>
+                    <option value="Custom/Series">Custom / Series</option>
+                </select>
+                <svg class="w-4 h-4 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+
+            <!-- Sort Dropdown -->
+            <div class="relative sm:col-span-4">
+                <select
+                    id="sortSelect"
+                    aria-label="Sort watchlist"
+                    class="w-full appearance-none pl-3.5 pr-8 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
+                >
+                    <option value="oldest">Release Order (Oldest)</option>
+                    <option value="newest">Release Order (Newest)</option>
+                    <option value="shortest">Runtime (Shortest)</option>
+                    <option value="longest">Runtime (Longest)</option>
+                    <option value="highest_rt">RT Score (Highest)</option>
+                    <option value="title_asc">Title (A–Z)</option>
+                </select>
+                <svg class="w-4 h-4 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Filter Chips -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-4" aria-label="Filter watchlist">
+            <button data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-100 text-zinc-950">
+                All <span class="ml-1 opacity-70 tabular-nums" data-count="all">27</span>
+            </button>
+            <button data-filter="unwatched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+                Unwatched <span class="ml-1 opacity-70 tabular-nums" data-count="unwatched">27</span>
+            </button>
+            <button data-filter="watched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+                Watched <span class="ml-1 opacity-70 tabular-nums" data-count="watched">0</span>
+            </button>
+            <button data-filter="movies" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+                Movies <span class="ml-1 opacity-70 tabular-nums" data-count="movies">23</span>
+            </button>
+            <button data-filter="series" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+                Series <span class="ml-1 opacity-70 tabular-nums" data-count="series">4</span>
+            </button>
+        </nav>
+
+        <!-- Checklist Container -->
+        <main id="watchlistContainer" class="flex flex-col gap-2.5">
+            <!-- Items injected via JS -->
+        </main>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-500 mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-200 mb-1">No matching titles found</h3>
+            <p class="text-xs text-zinc-500 mb-4">Try clearing your filters or add a new movie to your list.</p>
+            <button
+                type="button"
+                id="emptyAddBtn"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+            >
+                + Add Movie
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Add / Edit Movie Modal -->
+    <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="itemModalTitle" class="text-lg font-semibold text-white">Add Movie or Series</h2>
+                <button
+                    type="button"
+                    id="closeItemModalBtn"
+                    aria-label="Close modal"
+                    class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="itemForm" class="space-y-4">
+                <input type="hidden" id="formItemId">
+
+                <!-- Title -->
+                <div>
+                    <label for="formTitle" class="block text-xs font-medium text-zinc-400 mb-1.5">Title <span class="text-rose-400">*</span></label>
+                    <div class="flex gap-2">
+                        <input
+                            id="formTitle"
+                            type="text"
+                            required
+                            placeholder="e.g., Interstellar"
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                        <button
+                            type="button"
+                            id="fetchOmdbBtn"
+                            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <svg id="fetchSpinner" class="hidden w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span id="fetchBtnText">Fetch Details</span>
+                        </button>
+                    </div>
+                    <p id="fetchStatusMsg" class="hidden text-[11px] mt-1.5"></p>
+                </div>
+
+                <!-- Type & Category -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="formType" class="block text-xs font-medium text-zinc-400 mb-1.5">Type</label>
+                        <select
+                            id="formType"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 cursor-pointer"
+                        >
+                            <option value="Movie">Movie</option>
+                            <option value="Series">Series</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="formCategory" class="block text-xs font-medium text-zinc-400 mb-1.5">Category</label>
+                        <select
+                            id="formCategory"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 cursor-pointer"
+                        >
+                            <option value="Denis Villeneuve">Denis Villeneuve</option>
+                            <option value="Random">Random</option>
+                            <option value="Actors">Actors</option>
+                            <option value="Have Nothing to Watch">Have Nothing to Watch</option>
+                            <option value="Custom/Series">Custom/Series</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Subcategory / Actor -->
+                <div>
+                    <label for="formSubcategory" class="block text-xs font-medium text-zinc-400 mb-1.5">Subcategory / Actor <span class="text-zinc-600">(optional)</span></label>
+                    <input
+                        id="formSubcategory"
+                        type="text"
+                        placeholder="e.g., Leonardo DiCaprio, Fincher 2023"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                    >
+                </div>
+
+                <!-- Release Date, Runtime, RT Score -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="formRelease" class="block text-xs font-medium text-zinc-400 mb-1.5">Release Date</label>
+                        <input
+                            id="formRelease"
+                            type="text"
+                            placeholder="e.g., Nov 2026"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                    </div>
+                    <div>
+                        <label for="formRuntime" class="block text-xs font-medium text-zinc-400 mb-1.5">Runtime (min)</label>
+                        <input
+                            id="formRuntime"
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="e.g., 148"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                    </div>
+                    <div>
+                        <label for="formRtScore" class="block text-xs font-medium text-zinc-400 mb-1.5">RT Score</label>
+                        <input
+                            id="formRtScore"
+                            type="text"
+                            placeholder="e.g., 88%"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-800/80">
+                    <button
+                        type="button"
+                        id="cancelItemModalBtn"
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        id="saveItemBtn"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                    >
+                        Save Movie
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-semibold text-white">Delete Entry?</h2>
+                    <p class="text-xs text-zinc-400">This removes it from your watchlist.</p>
+                </div>
+            </div>
+            <p class="text-sm text-zinc-300 mb-6">Are you sure you want to delete <strong id="deleteItemName" class="text-white"></strong>?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button
+                    id="cancelDeleteBtn"
+                    type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                >
+                    Cancel
+                </button>
+                <button
+                    id="confirmDeleteBtn"
+                    type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition-colors cursor-pointer"
+                >
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Options Modal -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-semibold text-white">Reset Options</h2>
+                    <p class="text-xs text-zinc-400">Choose what you want to reset.</p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2.5 my-5">
+                <button
+                    id="uncheckAllBtn"
+                    type="button"
+                    class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 transition-colors cursor-pointer"
+                >
+                    <div class="text-sm font-semibold text-zinc-100">Uncheck all watched items</div>
+                    <div class="text-xs text-zinc-500 mt-0.5">Keeps your custom movies &amp; edits, just clears ticks.</div>
+                </button>
+                <button
+                    id="restoreDefaultBtn"
+                    type="button"
+                    class="w-full text-left px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-colors cursor-pointer"
+                >
+                    <div class="text-sm font-semibold text-rose-300">Restore default list</div>
+                    <div class="text-xs text-rose-400/75 mt-0.5">Reverts back to the original 27 titles &amp; clears ticks.</div>
+                </button>
+            </div>
+            <div class="flex items-center justify-end">
+                <button
+                    id="cancelResetBtn"
+                    type="button"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                >
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal (OMDb API Key) -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-semibold text-white">OMDb API Settings</h2>
+                        <p class="text-xs text-zinc-400">Used to auto-fill movie details.</p>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    id="closeSettingsModalBtn"
+                    aria-label="Close settings"
+                    class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="settingsForm" class="space-y-4">
+                <div>
+                    <label for="apiKeyInput" class="block text-xs font-medium text-zinc-400 mb-1.5">OMDb API Key</label>
+                    <input
+                        id="apiKeyInput"
+                        type="text"
+                        required
+                        placeholder="e.g., ca46cc5f"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                    >
+                    <p class="text-[11px] text-zinc-500 mt-1.5">Saved locally in your browser. Pre-configured with your key.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800/80">
+                    <button
+                        type="button"
+                        id="cancelSettingsBtn"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                    >
+                        Save Key
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- Storage Keys ---
+        const ITEMS_STORAGE_KEY = 'movie_watchlist_items_v2';
+        const CHECKED_STORAGE_KEY = 'movie_watchlist_checked_v2';
+        const API_KEY_STORAGE_KEY = 'movie_watchlist_omdb_key_v1';
+        const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
+
+        // --- Default Watchlist Items ---
+        const DEFAULT_ITEMS = [
+            { id: 1, title: 'The Last Samurai', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Dec 2003', sortDate: 200312, runtimeMin: 154, runtimeLabel: '154 min (2h 34m)', rtLabel: '83%', rtScore: 83, rtTier: 'high' },
+            { id: 2, title: 'Bronson', type: 'Movie', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: 'Mar 2009', sortDate: 200903, runtimeMin: 92, runtimeLabel: '92 min (1h 32m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
+            { id: 3, title: 'Inglourious Basterds', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Aug 2009', sortDate: 200908, runtimeMin: 153, runtimeLabel: '153 min (2h 33m)', rtLabel: '88%', rtScore: 88, rtTier: 'high' },
+            { id: 4, title: 'Sherlock Holmes', type: 'Movie', category: 'Actors', subcategory: 'Robert Downey Jr.', releaseLabel: 'Dec 2009', sortDate: 200912, runtimeMin: 128, runtimeLabel: '128 min (2h 8m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
+            { id: 5, title: 'Sherlock Holmes: A Game of Shadows', type: 'Movie', category: 'Actors', subcategory: 'Robert Downey Jr.', releaseLabel: 'Dec 2011', sortDate: 201112, runtimeMin: 129, runtimeLabel: '129 min (2h 9m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
+            { id: 6, title: 'The Wolf of Wall Street', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Dec 2013', sortDate: 201312, runtimeMin: 180, runtimeLabel: '180 min (3h 0m)', rtLabel: '83%', rtScore: 83, rtTier: 'high' },
+            { id: 7, title: 'The Revenant', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Dec 2015', sortDate: 201512, runtimeMin: 156, runtimeLabel: '156 min (2h 36m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
+            { id: 8, title: 'Demolition', type: 'Movie', category: 'Actors', subcategory: 'Jake Gyllenhaal', releaseLabel: 'Apr 2016', sortDate: 201604, runtimeMin: 101, runtimeLabel: '101 min (1h 41m)', rtLabel: '58%', rtScore: 58, rtTier: 'low' },
+            { id: 9, title: 'Once Upon a Time in Hollywood', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Jul 2019', sortDate: 201907, runtimeMin: 161, runtimeLabel: '161 min (2h 41m)', rtLabel: '70%', rtScore: 70, rtTier: 'mid' },
+            { id: 10, title: 'Dune', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Oct 2021', sortDate: 202110, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '90%', rtScore: 90, rtTier: 'high' },
+            { id: 11, title: 'Bullet Train', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Aug 2022', sortDate: 202208, runtimeMin: 126, runtimeLabel: '126 min (2h 6m)', rtLabel: '76%', rtScore: 76, rtTier: 'mid' },
+            { id: 12, title: 'Killers of the Flower Moon', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Oct 2023', sortDate: 202310, runtimeMin: 206, runtimeLabel: '206 min (3h 26m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
+            { id: 13, title: 'The Killer', type: 'Movie', category: 'Random', subcategory: 'Fincher 2023', releaseLabel: 'Nov 2023', sortDate: 202311, runtimeMin: 118, runtimeLabel: '118 min (1h 58m)', rtLabel: '61%', rtScore: 61, rtTier: 'mid' },
+            { id: 14, title: 'Dune: Part Two', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Mar 2024', sortDate: 202403, runtimeMin: 165, runtimeLabel: '165 min (2h 45m)', rtLabel: '95%', rtScore: 95, rtTier: 'high' },
+            { id: 15, title: 'G20', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Apr 2025', sortDate: 202504, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: 'Mixed/Low', rtScore: 40, rtTier: 'low' },
+            { id: 16, title: 'F1', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Jun 2025', sortDate: 202506, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '~97%', rtScore: 97, rtTier: 'high' },
+            { id: 17, title: 'One Battle After Another', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Sep 2025', sortDate: 202509, runtimeMin: 160, runtimeLabel: '~160 min (~2h 40m)', rtLabel: '~88%', rtScore: 88, rtTier: 'high' },
+            { id: 18, title: 'Send Help', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Jan 2026', sortDate: 202601, runtimeMin: 113, runtimeLabel: '~113 min (~1h 53m)', rtLabel: '87%', rtScore: 87, rtTier: 'high' },
+            { id: 19, title: 'Crime 101', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Feb 2026', sortDate: 202602, runtimeMin: 140, runtimeLabel: '140 min (2h 20m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
+            { id: 20, title: 'In the Grey', type: 'Movie', category: 'Actors', subcategory: 'Jake Gyllenhaal', releaseLabel: 'May 2026', sortDate: 202605, runtimeMin: 97, runtimeLabel: '97 min (1h 37m)', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
+            { id: 21, title: 'Mayday', type: 'Movie', category: 'Actors', subcategory: 'Ryan Reynolds', releaseLabel: 'Sep 2026', sortDate: 202609, runtimeMin: 112, runtimeLabel: '~105–120 min', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
+            { id: 22, title: 'Clayface', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Oct 2026', sortDate: 202610, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: '94%', rtScore: 94, rtTier: 'high' },
+            { id: 23, title: 'I Play Rocky', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Upcoming/TBD', sortDate: 999999, runtimeMin: null, runtimeLabel: 'TBD', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
+            { id: 24, title: 'Mission: Impossible series', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '1996–2025', sortDate: 199605, runtimeMin: null, runtimeLabel: '~110–163 min/film', rtLabel: '42%–94%', rtScore: 80, rtTier: 'high' },
+            { id: 25, title: 'Final Destination series', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2000–2025', sortDate: 200003, runtimeMin: null, runtimeLabel: '~82–100 min/film', rtLabel: '40%–70%', rtScore: 55, rtTier: 'low' },
+            { id: 26, title: 'The Conjuring universe', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2013–2025', sortDate: 201307, runtimeMin: null, runtimeLabel: '~92–134 min/film', rtLabel: '80%–83% main', rtScore: 81, rtTier: 'high' },
+            { id: 27, title: 'John Wick universe', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2014–2025', sortDate: 201410, runtimeMin: null, runtimeLabel: '~101–169 min/film', rtLabel: '81%–93%', rtScore: 87, rtTier: 'high' }
+        ];
+
+        // --- App State ---
+        function loadItemsState() {
+            try {
+                const raw = localStorage.getItem(ITEMS_STORAGE_KEY);
+                if (!raw) return DEFAULT_ITEMS.map(item => ({ ...item }));
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : DEFAULT_ITEMS.map(item => ({ ...item }));
+            } catch (err) {
+                return DEFAULT_ITEMS.map(item => ({ ...item }));
+            }
+        }
+
+        function saveItemsState() {
+            try {
+                localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(watchlistItems));
+            } catch (err) {}
+        }
+
+        function loadCheckedState() {
+            try {
+                const raw = localStorage.getItem(CHECKED_STORAGE_KEY);
+                if (!raw) return new Set();
+                const parsed = JSON.parse(raw);
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (err) {
+                return new Set();
+            }
+        }
+
+        let watchlistItems = loadItemsState();
+        let checkedIds = loadCheckedState();
+        let activeFilter = 'all';
+        let activeCategory = 'all';
+        let activeSort = 'oldest';
+        let searchQuery = '';
+        let pendingDeleteId = null;
+
+        // --- DOM Elements ---
+        const watchlistContainer = document.getElementById('watchlistContainer');
+        const emptyState = document.getElementById('emptyState');
+        const watchedCountText = document.getElementById('watchedCountText');
+        const watchedPercentText = document.getElementById('watchedPercentText');
+        const runtimeWatchedText = document.getElementById('runtimeWatchedText');
+        const runtimeRemainingText = document.getElementById('runtimeRemainingText');
+        const progressBarFill = document.getElementById('progressBarFill');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const categoryFilterSelect = document.getElementById('categoryFilterSelect');
+        const sortSelect = document.getElementById('sortSelect');
+        const filterTabs = document.querySelectorAll('.filter-tab');
+
+        // Modals
+        const itemModal = document.getElementById('itemModal');
+        const itemModalTitle = document.getElementById('itemModalTitle');
+        const itemForm = document.getElementById('itemForm');
+        const formItemId = document.getElementById('formItemId');
+        const formTitle = document.getElementById('formTitle');
+        const formType = document.getElementById('formType');
+        const formCategory = document.getElementById('formCategory');
+        const formSubcategory = document.getElementById('formSubcategory');
+        const formRelease = document.getElementById('formRelease');
+        const formRuntime = document.getElementById('formRuntime');
+        const formRtScore = document.getElementById('formRtScore');
+        const saveItemBtn = document.getElementById('saveItemBtn');
+
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteItemName = document.getElementById('deleteItemName');
+        const resetModal = document.getElementById('resetModal');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsForm = document.getElementById('settingsForm');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const fetchOmdbBtn = document.getElementById('fetchOmdbBtn');
+        const fetchSpinner = document.getElementById('fetchSpinner');
+        const fetchBtnText = document.getElementById('fetchBtnText');
+        const fetchStatusMsg = document.getElementById('fetchStatusMsg');
+
+        // --- LocalStorage Helpers ---
+        function loadApiKey() {
+            try {
+                const stored = localStorage.getItem(API_KEY_STORAGE_KEY);
+                return stored && stored.trim() ? stored.trim() : DEFAULT_OMDB_API_KEY;
+            } catch (err) {
+                return DEFAULT_OMDB_API_KEY;
+            }
+        }
+
+        function saveApiKey(key) {
+            try {
+                localStorage.setItem(API_KEY_STORAGE_KEY, key.trim());
+            } catch (err) {}
+        }
+
+        function setFetchStatus(message, type = 'info') {
+            if (!message) {
+                fetchStatusMsg.classList.add('hidden');
+                fetchStatusMsg.textContent = '';
+                return;
+            }
+            fetchStatusMsg.classList.remove('hidden', 'text-emerald-400', 'text-rose-400', 'text-amber-400', 'text-zinc-400');
+            if (type === 'success') fetchStatusMsg.classList.add('text-emerald-400');
+            else if (type === 'error') fetchStatusMsg.classList.add('text-rose-400');
+            else if (type === 'warn') fetchStatusMsg.classList.add('text-amber-400');
+            else fetchStatusMsg.classList.add('text-zinc-400');
+            fetchStatusMsg.textContent = message;
+        }
+
+        async function fetchMovieDetailsFromOMDb() {
+            const title = formTitle.value.trim();
+            if (!title) {
+                setFetchStatus('Enter a movie or series title first.', 'warn');
+                formTitle.focus();
+                return;
+            }
+
+            const apiKey = loadApiKey();
+            fetchOmdbBtn.disabled = true;
+            fetchSpinner.classList.remove('hidden');
+            fetchBtnText.textContent = 'Fetching...';
+            setFetchStatus('Searching OMDb...', 'info');
+
+            try {
+                const url = `https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url);
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        throw new Error('Invalid or inactive API key. Click the activation link in your OMDb email.');
+                    }
+                    throw new Error(`Network error (${res.status}).`);
+                }
+                const data = await res.json();
+                if (data.Response === 'False') {
+                    throw new Error(data.Error || 'Movie not found. Check the spelling and try again.');
+                }
+
+                // Title
+                if (data.Title) formTitle.value = data.Title;
+
+                // Type
+                if (data.Type && data.Type.toLowerCase() === 'series') {
+                    formType.value = 'Series';
+                } else {
+                    formType.value = 'Movie';
+                }
+
+                // Release Date / Year
+                if (data.Released && data.Released !== 'N/A') {
+                    // Format "07 Nov 2014" -> "Nov 2014"
+                    const parts = data.Released.split(' ');
+                    formRelease.value = parts.length === 3 ? `${parts[1]} ${parts[2]}` : data.Released;
+                } else if (data.Year && data.Year !== 'N/A') {
+                    formRelease.value = data.Year;
+                }
+
+                // Runtime
+                if (data.Runtime && data.Runtime !== 'N/A') {
+                    const numMatch = data.Runtime.match(/\d+/);
+                    formRuntime.value = numMatch ? numMatch[0] : '';
+                }
+
+                // Rating (prefer Rotten Tomatoes, fallback to IMDb)
+                let chosenRating = '';
+                if (Array.isArray(data.Ratings)) {
+                    const rt = data.Ratings.find(r => r.Source === 'Rotten Tomatoes');
+                    if (rt && rt.Value) chosenRating = rt.Value;
+                }
+                if (!chosenRating && data.imdbRating && data.imdbRating !== 'N/A') {
+                    chosenRating = `IMDb ${data.imdbRating}/10`;
+                }
+                if (chosenRating) formRtScore.value = chosenRating;
+
+                // First Actor / Subcategory
+                if (data.Actors && data.Actors !== 'N/A') {
+                    const firstActor = data.Actors.split(',')[0].trim();
+                    if (firstActor) formSubcategory.value = firstActor;
+                }
+
+                setFetchStatus(`Loaded details for "${data.Title}". Review & save!`, 'success');
+            } catch (err) {
+                setFetchStatus(err.message || 'Could not fetch details from OMDb.', 'error');
+            } finally {
+                fetchOmdbBtn.disabled = false;
+                fetchSpinner.classList.add('hidden');
+                fetchBtnText.textContent = 'Fetch Details';
+            }
+        }
+
+        function saveCheckedState() {
+            try {
+                localStorage.setItem(CHECKED_STORAGE_KEY, JSON.stringify(Array.from(checkedIds)));
+            } catch (err) {}
+        }
+
+        // --- Parsing & Formatting Helpers ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDuration(totalMinutes) {
+            const mins = Math.round(totalMinutes);
+            if (mins <= 0) return '0m';
+            const hours = Math.floor(mins / 60);
+            const rem = mins % 60;
+            if (hours === 0) return `${rem}m`;
+            return rem === 0 ? `${hours}h` : `${hours}h ${rem}m`;
+        }
+
+        function formatRuntimeBadge(mins) {
+            if (!mins || isNaN(mins)) return 'TBD';
+            const h = Math.floor(mins / 60);
+            const m = Math.round(mins % 60);
+            return h > 0 ? `${mins} min (${h}h ${m}m)` : `${mins} min`;
+        }
+
+        function parseSortDate(releaseStr) {
+            if (!releaseStr) return 999999;
+            const s = releaseStr.trim();
+            if (/upcoming|tbd/i.test(s)) return 999999;
+            const monthMap = {
+                jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+                jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+            };
+            const yearMatch = s.match(/(19|20)\d{2}/);
+            if (!yearMatch) return 999998;
+            const year = parseInt(yearMatch[0], 10);
+            const monthMatch = s.toLowerCase().match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/);
+            const month = monthMatch ? monthMap[monthMatch[1]] : 6;
+            return year * 100 + month;
+        }
+
+        function parseRtMeta(rtInput) {
+            const raw = (rtInput || '').trim();
+            if (!raw) return { rtLabel: 'TBD', rtScore: null, rtTier: 'muted' };
+            const numMatch = raw.match(/\d+(\.\d+)?/);
+            const num = numMatch ? parseFloat(numMatch[0]) : null;
+            const label = raw.endsWith('%') || num === null ? raw : `${raw}%`;
+            if (num === null) {
+                const isLow = /mixed|low|rotten/i.test(raw);
+                return { rtLabel: raw, rtScore: isLow ? 40 : null, rtTier: isLow ? 'low' : 'muted' };
+            }
+            const tier = num >= 80 ? 'high' : num >= 60 ? 'mid' : 'low';
+            return { rtLabel: label, rtScore: num, rtTier: tier };
+        }
+
+        function getRtBadgeClasses(tier) {
+            switch (tier) {
+                case 'high': return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25';
+                case 'mid':  return 'bg-amber-500/15 text-amber-400 border-amber-500/25';
+                case 'low':  return 'bg-rose-500/15 text-rose-400 border-rose-500/25';
+                default:     return 'bg-zinc-800/80 text-zinc-400 border-zinc-700/70';
+            }
+        }
+
+        // --- Stats & Tab Counts ---
+        function updateStats() {
+            const totalCount = watchlistItems.length;
+            const watchedCount = watchlistItems.filter(i => checkedIds.has(i.id)).length;
+            const unwatchedCount = totalCount - watchedCount;
+            const moviesCount = watchlistItems.filter(i => i.type === 'Movie').length;
+            const seriesCount = watchlistItems.filter(i => i.type === 'Series').length;
+            const pct = totalCount > 0 ? Math.round((watchedCount / totalCount) * 100) : 0;
+
+            let totalRuntime = 0;
+            let watchedRuntime = 0;
+            watchlistItems.forEach(item => {
+                if (item.runtimeMin !== null && item.type === 'Movie') {
+                    totalRuntime += item.runtimeMin;
+                    if (checkedIds.has(item.id)) watchedRuntime += item.runtimeMin;
+                }
+            });
+            const remainingRuntime = Math.max(0, totalRuntime - watchedRuntime);
+
+            watchedCountText.textContent = `${watchedCount} / ${totalCount} watched`;
+            watchedPercentText.textContent = `${pct}%`;
+            runtimeWatchedText.textContent = formatDuration(watchedRuntime);
+            runtimeRemainingText.textContent = formatDuration(remainingRuntime);
+            progressBarFill.style.width = `${pct}%`;
+
+            const counts = { all: totalCount, unwatched: unwatchedCount, watched: watchedCount, movies: moviesCount, series: seriesCount };
+            Object.entries(counts).forEach(([key, val]) => {
+                const el = document.querySelector(`[data-count="${key}"]`);
+                if (el) el.textContent = val;
+            });
+        }
+
+        // --- Filter & Sort ---
+        function getFilteredAndSortedItems() {
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = watchlistItems.filter(item => {
+                const isChecked = checkedIds.has(item.id);
+                if (activeFilter === 'watched' && !isChecked) return false;
+                if (activeFilter === 'unwatched' && isChecked) return false;
+                if (activeFilter === 'movies' && item.type !== 'Movie') return false;
+                if (activeFilter === 'series' && item.type !== 'Series') return false;
+                if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+                if (q) {
+                    const haystack = `${item.title} ${item.category} ${item.subcategory || ''}`.toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            return [...filtered].sort((a, b) => {
+                switch (activeSort) {
+                    case 'oldest':
+                        return a.sortDate - b.sortDate || a.id - b.id;
+                    case 'newest':
+                        return b.sortDate - a.sortDate || a.id - b.id;
+                    case 'shortest':
+                        return (a.runtimeMin ?? Infinity) - (b.runtimeMin ?? Infinity) || a.id - b.id;
+                    case 'longest':
+                        return (b.runtimeMin ?? -1) - (a.runtimeMin ?? -1) || a.id - b.id;
+                    case 'highest_rt':
+                        return (b.rtScore ?? -1) - (a.rtScore ?? -1) || a.id - b.id;
+                    case 'title_asc':
+                        return a.title.localeCompare(b.title);
+                    default:
+                        return a.id - b.id;
+                }
+            });
+        }
+
+        // --- Render ---
+        function renderList(lastToggledId = null) {
+            updateStats();
+            const items = getFilteredAndSortedItems();
+
+            if (items.length === 0) {
+                watchlistContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            watchlistContainer.innerHTML = items.map(item => {
+                const isChecked = checkedIds.has(item.id);
+                const rtClasses = getRtBadgeClasses(item.rtTier);
+                const popClass = item.id === lastToggledId ? 'animate-check-pop' : '';
+                const typeClasses = item.type === 'Series'
+                    ? 'bg-violet-500/15 text-violet-300 border-violet-500/25'
+                    : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
+
+                const metaLine = [item.releaseLabel, item.category, item.subcategory].filter(Boolean).join(' • ');
+
+                return `
+                    <div
+                        data-id="${item.id}"
+                        class="watchlist-row group flex items-start sm:items-center gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer select-none
+                            ${isChecked
+                                ? 'bg-zinc-900/35 border-zinc-800/50 opacity-65 hover:opacity-90'
+                                : 'bg-zinc-900/80 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-850/90'
+                            }"
+                    >
+                        <!-- Checkbox -->
+                        <div
+                            role="checkbox"
+                            aria-checked="${isChecked}"
+                            tabindex="0"
+                            class="checkbox-toggle shrink-0 mt-0.5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 ${popClass}
+                                ${isChecked
+                                    ? 'bg-emerald-500 border-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
+                                    : 'bg-zinc-950/60 border-zinc-700 group-hover:border-emerald-400/70'
+                                }"
+                        >
+                            ${isChecked
+                                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                   </svg>`
+                                : ''
+                            }
+                        </div>
+
+                        <!-- Main Info -->
+                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-sm sm:text-[15px] font-semibold tracking-tight truncate transition-all duration-200
+                                        ${isChecked ? 'line-through text-zinc-400' : 'text-zinc-100 group-hover:text-white'}"
+                                    >
+                                        ${escapeHtml(item.title)}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${typeClasses}">
+                                        ${escapeHtml(item.type)}
+                                    </span>
+                                </div>
+                                <div class="text-xs text-zinc-500 mt-0.5 truncate">
+                                    ${escapeHtml(metaLine)}
+                                </div>
+                            </div>
+
+                            <!-- Badges & Row Actions -->
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-950/70 text-zinc-300 border border-zinc-800/80 whitespace-nowrap">
+                                    <svg class="w-3 h-3 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                                    </svg>
+                                    ${escapeHtml(item.runtimeLabel)}
+                                </span>
+
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${rtClasses}">
+                                    <span aria-hidden="true">🍅</span>
+                                    ${escapeHtml(item.rtLabel)}
+                                </span>
+
+                                <!-- Edit & Delete Buttons -->
+                                <div class="flex items-center gap-1 ml-0.5 pl-1.5 border-l border-zinc-800/80">
+                                    <button
+                                        type="button"
+                                        data-action="edit"
+                                        data-id="${item.id}"
+                                        aria-label="Edit ${escapeHtml(item.title)}"
+                                        title="Edit"
+                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-action="delete"
+                                        data-id="${item.id}"
+                                        aria-label="Delete ${escapeHtml(item.title)}"
+                                        title="Delete"
+                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Item Actions ---
+        function toggleItem(id) {
+            if (checkedIds.has(id)) checkedIds.delete(id);
+            else checkedIds.add(id);
+            saveCheckedState();
+            renderList(id);
+        }
+
+        function openAddModal() {
+            itemModalTitle.textContent = 'Add Movie or Series';
+            saveItemBtn.textContent = 'Add to List';
+            formItemId.value = '';
+            itemForm.reset();
+            setFetchStatus('');
+            formType.value = 'Movie';
+            formCategory.value = 'Random';
+            itemModal.classList.remove('hidden');
+            setTimeout(() => formTitle.focus(), 50);
+        }
+
+        function openEditModal(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+            itemModalTitle.textContent = 'Edit Entry';
+            saveItemBtn.textContent = 'Save Changes';
+            formItemId.value = String(item.id);
+            formTitle.value = item.title;
+            formType.value = item.type;
+            formCategory.value = item.category;
+            formSubcategory.value = item.subcategory || '';
+            formRelease.value = item.releaseLabel === 'Upcoming/TBD' ? '' : item.releaseLabel;
+            formRuntime.value = item.runtimeMin !== null ? item.runtimeMin : '';
+            formRtScore.value = item.rtLabel === 'TBD' ? '' : item.rtLabel;
+            setFetchStatus('');
+            itemModal.classList.remove('hidden');
+            setTimeout(() => formTitle.focus(), 50);
+        }
+
+        function openEditModal(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+            itemModalTitle.textContent = 'Edit Entry';
+            saveItemBtn.textContent = 'Save Changes';
+            formItemId.value = String(item.id);
+            formTitle.value = item.title;
+            formType.value = item.type;
+            formCategory.value = item.category;
+            formSubcategory.value = item.subcategory || '';
+            formRelease.value = item.releaseLabel === 'Upcoming/TBD' ? '' : item.releaseLabel;
+            formRuntime.value = item.runtimeMin !== null ? item.runtimeMin : '';
+            formRtScore.value = item.rtLabel === 'TBD' ? '' : item.rtLabel;
+            itemModal.classList.remove('hidden');
+            setTimeout(() => formTitle.focus(), 50);
+        }
+
+        function closeItemModal() {
+            itemModal.classList.add('hidden');
+        }
+
+        function openDeleteModal(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+            pendingDeleteId = id;
+            deleteItemName.textContent = item.title;
+            deleteModal.classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+        }
+
+        // --- Event Listeners ---
+        watchlistContainer.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest('button[data-action]');
+            if (actionBtn) {
+                e.stopPropagation();
+                const id = Number(actionBtn.dataset.id);
+                if (actionBtn.dataset.action === 'edit') openEditModal(id);
+                if (actionBtn.dataset.action === 'delete') openDeleteModal(id);
+                return;
+            }
+            const row = e.target.closest('.watchlist-row');
+            if (!row) return;
+            toggleItem(Number(row.dataset.id));
+        });
+
+        watchlistContainer.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('checkbox-toggle')) {
+                const row = e.target.closest('.watchlist-row');
+                if (!row) return;
+                e.preventDefault();
+                toggleItem(Number(row.dataset.id));
+            }
+        });
+
+        // Add / Edit Form Submit
+        itemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = formTitle.value.trim();
+            if (!title) return;
+
+            const existingId = formItemId.value ? Number(formItemId.value) : null;
+            const releaseLabel = formRelease.value.trim() || 'TBD';
+            const runtimeVal = formRuntime.value.trim() ? parseInt(formRuntime.value, 10) : null;
+            const runtimeMin = runtimeVal && runtimeVal > 0 ? runtimeVal : null;
+            const rtMeta = parseRtMeta(formRtScore.value);
+
+            const payload = {
+                title,
+                type: formType.value,
+                category: formCategory.value,
+                subcategory: formSubcategory.value.trim(),
+                releaseLabel,
+                sortDate: parseSortDate(releaseLabel),
+                runtimeMin,
+                runtimeLabel: runtimeMin ? formatRuntimeBadge(runtimeMin) : 'TBD',
+                rtLabel: rtMeta.rtLabel,
+                rtScore: rtMeta.rtScore,
+                rtTier: rtMeta.rtTier
+            };
+
+            if (existingId !== null) {
+                const idx = watchlistItems.findIndex(i => i.id === existingId);
+                if (idx !== -1) {
+                    watchlistItems[idx] = { ...watchlistItems[idx], ...payload };
+                }
+            } else {
+                const nextId = watchlistItems.reduce((max, i) => Math.max(max, i.id), 0) + 1;
+                watchlistItems.push({ id: nextId, ...payload });
+            }
+
+            saveItemsState();
+            closeItemModal();
+            renderList();
+        });
+
+        // Add / Edit Modal Triggers
+        fetchOmdbBtn.addEventListener('click', fetchMovieDetailsFromOMDb);
+        document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+        document.getElementById('emptyAddBtn').addEventListener('click', openAddModal);
+        document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+        document.getElementById('cancelItemModalBtn').addEventListener('click', closeItemModal);
+        itemModal.addEventListener('click', (e) => { if (e.target === itemModal) closeItemModal(); });
+
+        // Settings Modal Triggers
+        document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
+            apiKeyInput.value = loadApiKey();
+            settingsModal.classList.remove('hidden');
+            setTimeout(() => apiKeyInput.focus(), 50);
+        });
+        document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        document.getElementById('cancelSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+        settingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newKey = apiKeyInput.value.trim();
+            if (newKey) {
+                saveApiKey(newKey);
+                settingsModal.classList.add('hidden');
+            }
+        });
+
+        // Reset Modal Triggers
+        document.getElementById('openResetModalBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) resetModal.classList.add('hidden'); });
+
+        document.getElementById('uncheckAllBtn').addEventListener('click', () => {
+            checkedIds.clear();
+            saveCheckedState();
+            resetModal.classList.add('hidden');
+            renderList();
+        });
+
+        document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+            watchlistItems = DEFAULT_ITEMS.map(item => ({ ...item }));
+            checkedIds.clear();
+            saveItemsState();
+            saveCheckedState();
+            resetModal.classList.add('hidden');
+            renderList();
+        });
+
+        // Filters, Search, Sort
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                activeFilter = tab.dataset.filter;
+                filterTabs.forEach(t => {
+                    t.className = t === tab
+                        ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-100 text-zinc-950'
+                        : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80';
+                });
+                renderList();
+            });
+        });
+
+        categoryFilterSelect.addEventListener('change', (e) => {
+            activeCategory = e.target.value;
+            renderList();
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            activeSort = e.target.value;
+            renderList();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderList();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            renderList();
+        });
+
+        // Global Escape Key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeItemModal();
+                closeDeleteModal();
+                resetModal.classList.add('hidden');
+                settingsModal.classList.add('hidden');
+            }
+        });
+
+        // Initial Render
+        renderList();
+    </script>
+</body>
+</html>
