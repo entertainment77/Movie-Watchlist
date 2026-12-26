@@ -392,6 +392,34 @@
                     </div>
                 </div>
 
+                <!-- Poster URL + Preview -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="formPoster" class="block text-xs font-medium text-zinc-400">Poster URL <span class="text-zinc-600">(auto-fetched or paste link)</span></label>
+                        <button
+                            type="button"
+                            id="clearPosterBtn"
+                            class="hidden text-[11px] font-medium text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-14 rounded-lg overflow-hidden shrink-0 border border-zinc-800 bg-zinc-950 flex items-center justify-center">
+                            <img id="formPosterPreview" src="" alt="Poster preview" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover">
+                            <svg id="formPosterPlaceholder" class="w-4 h-4 text-zinc-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                            </svg>
+                        </div>
+                        <input
+                            id="formPoster"
+                            type="url"
+                            placeholder="https://... (leave blank to auto-fetch)"
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                    </div>
+                </div>
+
                 <!-- Buttons -->
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-800/80">
                     <button
@@ -410,6 +438,29 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Poster Lightbox Modal -->
+    <div id="posterLightboxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="relative w-full max-w-xs sm:max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+            <button
+                type="button"
+                id="closePosterLightboxBtn"
+                aria-label="Close poster preview"
+                class="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/70 text-zinc-200 hover:text-white hover:bg-black/90 transition-colors cursor-pointer"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <div class="bg-zinc-950 flex items-center justify-center min-h-[280px] max-h-[70vh] overflow-hidden">
+                <img id="posterLightboxImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-auto max-h-[70vh] object-contain">
+            </div>
+            <div class="p-4">
+                <h3 id="posterLightboxTitle" class="text-base font-semibold text-white"></h3>
+                <p id="posterLightboxMeta" class="text-xs text-zinc-400 mt-1"></p>
+            </div>
         </div>
     </div>
 
@@ -491,7 +542,7 @@
         </div>
     </div>
 
-    <!-- Settings Modal (OMDb API Key) -->
+    <!-- Settings Modal (OMDb API Key & Posters) -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -503,7 +554,7 @@
                     </div>
                     <div>
                         <h2 class="text-base font-semibold text-white">OMDb API Settings</h2>
-                        <p class="text-xs text-zinc-400">Used to auto-fill movie details.</p>
+                        <p class="text-xs text-zinc-400">Used to auto-fill details &amp; posters.</p>
                     </div>
                 </div>
                 <button
@@ -531,6 +582,24 @@
                     <p class="text-[11px] text-zinc-500 mt-1.5">Saved locally in your browser. Pre-configured with your key.</p>
                 </div>
 
+                <!-- Poster Refresh Control -->
+                <div class="pt-3 border-t border-zinc-800/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-medium text-zinc-300">Movie Posters</div>
+                            <div class="text-[11px] text-zinc-500">Auto-cached in local storage.</div>
+                        </div>
+                        <button
+                            type="button"
+                            id="refreshPostersBtn"
+                            class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Refresh Missing
+                        </button>
+                    </div>
+                    <p id="posterFetchStatus" class="hidden text-[11px] mt-2 text-zinc-400"></p>
+                </div>
+
                 <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800/80">
                     <button
                         type="button"
@@ -556,6 +625,15 @@
         const CHECKED_STORAGE_KEY = 'movie_watchlist_checked_v2';
         const API_KEY_STORAGE_KEY = 'movie_watchlist_omdb_key_v1';
         const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
+        const POSTER_RETRY_MS = 24 * 60 * 60 * 1000; // 24h before retrying missing posters
+
+        const POSTER_PLACEHOLDER_HTML = `
+            <div class="w-full h-full flex items-center justify-center bg-zinc-950/90 text-zinc-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                </svg>
+            </div>
+        `;
 
         // --- Default Watchlist Items ---
         const DEFAULT_ITEMS = [
@@ -617,6 +695,12 @@
             }
         }
 
+        function saveCheckedState() {
+            try {
+                localStorage.setItem(CHECKED_STORAGE_KEY, JSON.stringify(Array.from(checkedIds)));
+            } catch (err) {}
+        }
+
         let watchlistItems = loadItemsState();
         let checkedIds = loadCheckedState();
         let activeFilter = 'all';
@@ -624,6 +708,7 @@
         let activeSort = 'oldest';
         let searchQuery = '';
         let pendingDeleteId = null;
+        let isFetchingPosters = false;
 
         // --- DOM Elements ---
         const watchlistContainer = document.getElementById('watchlistContainer');
@@ -651,7 +736,16 @@
         const formRelease = document.getElementById('formRelease');
         const formRuntime = document.getElementById('formRuntime');
         const formRtScore = document.getElementById('formRtScore');
+        const formPoster = document.getElementById('formPoster');
+        const formPosterPreview = document.getElementById('formPosterPreview');
+        const formPosterPlaceholder = document.getElementById('formPosterPlaceholder');
+        const clearPosterBtn = document.getElementById('clearPosterBtn');
         const saveItemBtn = document.getElementById('saveItemBtn');
+
+        const posterLightboxModal = document.getElementById('posterLightboxModal');
+        const posterLightboxImg = document.getElementById('posterLightboxImg');
+        const posterLightboxTitle = document.getElementById('posterLightboxTitle');
+        const posterLightboxMeta = document.getElementById('posterLightboxMeta');
 
         const deleteModal = document.getElementById('deleteModal');
         const deleteItemName = document.getElementById('deleteItemName');
@@ -659,12 +753,14 @@
         const settingsModal = document.getElementById('settingsModal');
         const settingsForm = document.getElementById('settingsForm');
         const apiKeyInput = document.getElementById('apiKeyInput');
+        const refreshPostersBtn = document.getElementById('refreshPostersBtn');
+        const posterFetchStatus = document.getElementById('posterFetchStatus');
         const fetchOmdbBtn = document.getElementById('fetchOmdbBtn');
         const fetchSpinner = document.getElementById('fetchSpinner');
         const fetchBtnText = document.getElementById('fetchBtnText');
         const fetchStatusMsg = document.getElementById('fetchStatusMsg');
 
-        // --- LocalStorage Helpers ---
+        // --- LocalStorage & Poster Helpers ---
         function loadApiKey() {
             try {
                 const stored = localStorage.getItem(API_KEY_STORAGE_KEY);
@@ -678,6 +774,165 @@
             try {
                 localStorage.setItem(API_KEY_STORAGE_KEY, key.trim());
             } catch (err) {}
+        }
+
+        function sanitizePosterUrl(url) {
+            const trimmed = (url || '').trim();
+            if (!trimmed || trimmed === 'N/A') return '';
+            if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
+            if (/^https:\/\//i.test(trimmed) || /^data:image\//i.test(trimmed)) return trimmed;
+            return '';
+        }
+
+        function cleanTitleForOmdb(title) {
+            return String(title || '')
+                .replace(/\s+(series|universe|franchise|trilogy)$/i, '')
+                .trim();
+        }
+
+        function getYearForPosterSearch(item) {
+            if (item.type !== 'Movie') return null;
+            const match = (item.releaseLabel || '').match(/(19|20)\d{2}/);
+            return match ? match[0] : null;
+        }
+
+        function updateFormPosterPreview() {
+            const safeUrl = sanitizePosterUrl(formPoster.value);
+            clearPosterBtn.classList.toggle('hidden', !formPoster.value.trim());
+            if (safeUrl) {
+                formPosterPreview.src = safeUrl;
+                formPosterPreview.classList.remove('hidden');
+                formPosterPlaceholder.classList.add('hidden');
+            } else {
+                formPosterPreview.src = '';
+                formPosterPreview.classList.add('hidden');
+                formPosterPlaceholder.classList.remove('hidden');
+            }
+        }
+
+        formPosterPreview.addEventListener('error', () => {
+            formPosterPreview.classList.add('hidden');
+            formPosterPlaceholder.classList.remove('hidden');
+        });
+
+        function renderPosterInner(item) {
+            const safeUrl = sanitizePosterUrl(item.poster);
+            if (!safeUrl) return POSTER_PLACEHOLDER_HTML;
+            return `
+                <img
+                    src="${escapeHtml(safeUrl)}"
+                    alt="${escapeHtml(item.title)} poster"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    data-poster-img="${item.id}"
+                    class="w-full h-full object-cover transition-transform duration-200 group-hover/poster:scale-105"
+                >
+            `;
+        }
+
+        function updatePosterInDom(item) {
+            const slot = watchlistContainer.querySelector(`.poster-slot[data-id="${item.id}"]`);
+            if (!slot) return;
+            slot.innerHTML = renderPosterInner(item);
+            const safeUrl = sanitizePosterUrl(item.poster);
+            slot.title = safeUrl ? 'View full poster' : 'Tap to retry fetching poster';
+            slot.setAttribute('aria-label', safeUrl ? `View ${item.title} poster` : `Fetch ${item.title} poster`);
+        }
+
+        async function queryOmdbPoster(title, year, apiKey) {
+            const params = new URLSearchParams({ t: title, apikey: apiKey });
+            if (year) params.set('y', year);
+            const res = await fetch(`https://www.omdbapi.com/?${params.toString()}`);
+            if (!res.ok) return '';
+            const data = await res.json();
+            if (data.Response === 'True' && data.Poster && data.Poster !== 'N/A') {
+                return sanitizePosterUrl(data.Poster);
+            }
+            return '';
+        }
+
+        async function fetchPosterForItem(item, force = false) {
+            const existing = sanitizePosterUrl(item.poster);
+            if (existing && !force) return existing;
+
+            const apiKey = loadApiKey();
+            const searchTitle = cleanTitleForOmdb(item.title);
+            if (!searchTitle || !apiKey) return '';
+
+            const year = getYearForPosterSearch(item);
+            let posterUrl = '';
+            try {
+                if (year) {
+                    posterUrl = await queryOmdbPoster(searchTitle, year, apiKey);
+                }
+                if (!posterUrl) {
+                    posterUrl = await queryOmdbPoster(searchTitle, null, apiKey);
+                }
+            } catch (err) {
+                posterUrl = '';
+            }
+
+            item.posterCheckedAt = Date.now();
+            if (posterUrl) {
+                item.poster = posterUrl;
+            }
+            updatePosterInDom(item);
+            return posterUrl;
+        }
+
+        function setPosterFetchStatus(message, isError = false) {
+            if (!message) {
+                posterFetchStatus.classList.add('hidden');
+                posterFetchStatus.textContent = '';
+                return;
+            }
+            posterFetchStatus.classList.remove('hidden', 'text-emerald-400', 'text-rose-400', 'text-zinc-400');
+            posterFetchStatus.classList.add(isError ? 'text-rose-400' : 'text-emerald-400');
+            posterFetchStatus.textContent = message;
+        }
+
+        async function fetchMissingPosters({ force = false } = {}) {
+            if (isFetchingPosters) return;
+            const now = Date.now();
+            const queue = watchlistItems.filter(item => {
+                if (sanitizePosterUrl(item.poster)) return false;
+                if (force) return true;
+                return !item.posterCheckedAt || (now - item.posterCheckedAt > POSTER_RETRY_MS);
+            });
+
+            if (queue.length === 0) {
+                if (force) setPosterFetchStatus('All titles already have posters loaded.');
+                return;
+            }
+
+            isFetchingPosters = true;
+            if (force) {
+                refreshPostersBtn.disabled = true;
+                refreshPostersBtn.textContent = 'Fetching...';
+                setPosterFetchStatus(`Checking ${queue.length} missing poster(s)...`);
+            }
+
+            let foundCount = 0;
+            const batchSize = 4;
+            try {
+                for (let i = 0; i < queue.length; i += batchSize) {
+                    const batch = queue.slice(i, i + batchSize);
+                    const results = await Promise.all(batch.map(item => fetchPosterForItem(item, force)));
+                    foundCount += results.filter(Boolean).length;
+                    saveItemsState();
+                }
+                if (force) {
+                    setPosterFetchStatus(`Loaded ${foundCount} of ${queue.length} missing poster(s).`);
+                }
+            } catch (err) {
+                if (force) setPosterFetchStatus('Could not finish fetching posters.', true);
+            } finally {
+                isFetchingPosters = false;
+                if (force) {
+                    refreshPostersBtn.disabled = false;
+                    refreshPostersBtn.textContent = 'Refresh Missing';
+                }
+            }
         }
 
         function setFetchStatus(message, type = 'info') {
@@ -709,7 +964,7 @@
             setFetchStatus('Searching OMDb...', 'info');
 
             try {
-                const url = `https://www.omdbapi.com/?t=${encodeURIComponent(title)}&apikey=${encodeURIComponent(apiKey)}`;
+                const url = `https://www.omdbapi.com/?t=${encodeURIComponent(cleanTitleForOmdb(title))}&apikey=${encodeURIComponent(apiKey)}`;
                 const res = await fetch(url);
                 if (!res.ok) {
                     if (res.status === 401) {
@@ -722,32 +977,26 @@
                     throw new Error(data.Error || 'Movie not found. Check the spelling and try again.');
                 }
 
-                // Title
                 if (data.Title) formTitle.value = data.Title;
 
-                // Type
                 if (data.Type && data.Type.toLowerCase() === 'series') {
                     formType.value = 'Series';
                 } else {
                     formType.value = 'Movie';
                 }
 
-                // Release Date / Year
                 if (data.Released && data.Released !== 'N/A') {
-                    // Format "07 Nov 2014" -> "Nov 2014"
                     const parts = data.Released.split(' ');
                     formRelease.value = parts.length === 3 ? `${parts[1]} ${parts[2]}` : data.Released;
                 } else if (data.Year && data.Year !== 'N/A') {
                     formRelease.value = data.Year;
                 }
 
-                // Runtime
                 if (data.Runtime && data.Runtime !== 'N/A') {
                     const numMatch = data.Runtime.match(/\d+/);
                     formRuntime.value = numMatch ? numMatch[0] : '';
                 }
 
-                // Rating (prefer Rotten Tomatoes, fallback to IMDb)
                 let chosenRating = '';
                 if (Array.isArray(data.Ratings)) {
                     const rt = data.Ratings.find(r => r.Source === 'Rotten Tomatoes');
@@ -758,10 +1007,14 @@
                 }
                 if (chosenRating) formRtScore.value = chosenRating;
 
-                // First Actor / Subcategory
                 if (data.Actors && data.Actors !== 'N/A') {
                     const firstActor = data.Actors.split(',')[0].trim();
                     if (firstActor) formSubcategory.value = firstActor;
+                }
+
+                if (data.Poster && data.Poster !== 'N/A') {
+                    formPoster.value = sanitizePosterUrl(data.Poster);
+                    updateFormPosterPreview();
                 }
 
                 setFetchStatus(`Loaded details for "${data.Title}". Review & save!`, 'success');
@@ -772,12 +1025,6 @@
                 fetchSpinner.classList.add('hidden');
                 fetchBtnText.textContent = 'Fetch Details';
             }
-        }
-
-        function saveCheckedState() {
-            try {
-                localStorage.setItem(CHECKED_STORAGE_KEY, JSON.stringify(Array.from(checkedIds)));
-            } catch (err) {}
         }
 
         // --- Parsing & Formatting Helpers ---
@@ -936,11 +1183,12 @@
                     : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
 
                 const metaLine = [item.releaseLabel, item.category, item.subcategory].filter(Boolean).join(' • ');
+                const hasPoster = Boolean(sanitizePosterUrl(item.poster));
 
                 return `
                     <div
                         data-id="${item.id}"
-                        class="watchlist-row group flex items-start sm:items-center gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer select-none
+                        class="watchlist-row group flex items-start sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer select-none
                             ${isChecked
                                 ? 'bg-zinc-900/35 border-zinc-800/50 opacity-65 hover:opacity-90'
                                 : 'bg-zinc-900/80 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-850/90'
@@ -951,7 +1199,7 @@
                             role="checkbox"
                             aria-checked="${isChecked}"
                             tabindex="0"
-                            class="checkbox-toggle shrink-0 mt-0.5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 ${popClass}
+                            class="checkbox-toggle shrink-0 mt-5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 ${popClass}
                                 ${isChecked
                                     ? 'bg-emerald-500 border-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
                                     : 'bg-zinc-950/60 border-zinc-700 group-hover:border-emerald-400/70'
@@ -965,11 +1213,23 @@
                             }
                         </div>
 
+                        <!-- Movie Poster Thumbnail -->
+                        <button
+                            type="button"
+                            data-action="poster"
+                            data-id="${item.id}"
+                            title="${hasPoster ? 'View full poster' : 'Tap to retry fetching poster'}"
+                            aria-label="${hasPoster ? `View ${escapeHtml(item.title)} poster` : `Fetch ${escapeHtml(item.title)} poster`}"
+                            class="poster-slot group/poster shrink-0 w-11 h-16 sm:w-12 sm:h-[72px] rounded-lg overflow-hidden border border-zinc-800/90 bg-zinc-950 shadow-md shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                        >
+                            ${renderPosterInner(item)}
+                        </button>
+
                         <!-- Main Info -->
                         <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-sm sm:text-[15px] font-semibold tracking-tight truncate transition-all duration-200
+                                    <span class="text-sm sm:text-[15px] font-semibold tracking-tight break-words sm:truncate transition-all duration-200
                                         ${isChecked ? 'line-through text-zinc-400' : 'text-zinc-100 group-hover:text-white'}"
                                     >
                                         ${escapeHtml(item.title)}
@@ -1047,6 +1307,8 @@
             setFetchStatus('');
             formType.value = 'Movie';
             formCategory.value = 'Random';
+            formPoster.value = '';
+            updateFormPosterPreview();
             itemModal.classList.remove('hidden');
             setTimeout(() => formTitle.focus(), 50);
         }
@@ -1064,6 +1326,8 @@
             formRelease.value = item.releaseLabel === 'Upcoming/TBD' ? '' : item.releaseLabel;
             formRuntime.value = item.runtimeMin !== null ? item.runtimeMin : '';
             formRtScore.value = item.rtLabel === 'TBD' ? '' : item.rtLabel;
+            formPoster.value = sanitizePosterUrl(item.poster);
+            updateFormPosterPreview();
             setFetchStatus('');
             itemModal.classList.remove('hidden');
             setTimeout(() => formTitle.focus(), 50);
@@ -1071,6 +1335,30 @@
 
         function closeItemModal() {
             itemModal.classList.add('hidden');
+        }
+
+        function openPosterLightbox(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+            const safeUrl = sanitizePosterUrl(item.poster);
+            if (!safeUrl) {
+                fetchPosterForItem(item, true).then((fetched) => {
+                    if (fetched) saveItemsState();
+                });
+                return;
+            }
+            posterLightboxImg.src = safeUrl;
+            posterLightboxImg.alt = `${item.title} poster`;
+            posterLightboxTitle.textContent = item.title;
+            posterLightboxMeta.textContent = [item.releaseLabel, item.runtimeLabel, item.rtLabel !== 'TBD' ? `RT ${item.rtLabel}` : '']
+                .filter(Boolean)
+                .join(' • ');
+            posterLightboxModal.classList.remove('hidden');
+        }
+
+        function closePosterLightbox() {
+            posterLightboxModal.classList.add('hidden');
+            posterLightboxImg.src = '';
         }
 
         function openDeleteModal(id) {
@@ -1087,6 +1375,14 @@
         }
 
         // --- Event Listeners ---
+        watchlistContainer.addEventListener('error', (e) => {
+            const img = e.target;
+            if (img && img.tagName === 'IMG' && img.dataset.posterImg) {
+                const slot = img.closest('.poster-slot');
+                if (slot) slot.innerHTML = POSTER_PLACEHOLDER_HTML;
+            }
+        }, true);
+
         watchlistContainer.addEventListener('click', (e) => {
             const actionBtn = e.target.closest('button[data-action]');
             if (actionBtn) {
@@ -1094,6 +1390,7 @@
                 const id = Number(actionBtn.dataset.id);
                 if (actionBtn.dataset.action === 'edit') openEditModal(id);
                 if (actionBtn.dataset.action === 'delete') openDeleteModal(id);
+                if (actionBtn.dataset.action === 'poster') openPosterLightbox(id);
                 return;
             }
             const row = e.target.closest('.watchlist-row');
@@ -1121,6 +1418,7 @@
             const runtimeVal = formRuntime.value.trim() ? parseInt(formRuntime.value, 10) : null;
             const runtimeMin = runtimeVal && runtimeVal > 0 ? runtimeVal : null;
             const rtMeta = parseRtMeta(formRtScore.value);
+            const poster = sanitizePosterUrl(formPoster.value);
 
             const payload = {
                 title,
@@ -1133,31 +1431,51 @@
                 runtimeLabel: runtimeMin ? formatRuntimeBadge(runtimeMin) : 'TBD',
                 rtLabel: rtMeta.rtLabel,
                 rtScore: rtMeta.rtScore,
-                rtTier: rtMeta.rtTier
+                rtTier: rtMeta.rtTier,
+                poster,
+                posterCheckedAt: poster ? Date.now() : null
             };
 
+            let targetItem = null;
             if (existingId !== null) {
                 const idx = watchlistItems.findIndex(i => i.id === existingId);
                 if (idx !== -1) {
                     watchlistItems[idx] = { ...watchlistItems[idx], ...payload };
+                    targetItem = watchlistItems[idx];
                 }
             } else {
                 const nextId = watchlistItems.reduce((max, i) => Math.max(max, i.id), 0) + 1;
-                watchlistItems.push({ id: nextId, ...payload });
+                targetItem = { id: nextId, ...payload };
+                watchlistItems.push(targetItem);
             }
 
             saveItemsState();
             closeItemModal();
             renderList();
+
+            if (targetItem && !poster) {
+                fetchPosterForItem(targetItem, true).then((fetched) => {
+                    if (fetched) saveItemsState();
+                });
+            }
         });
 
         // Add / Edit Modal Triggers
         fetchOmdbBtn.addEventListener('click', fetchMovieDetailsFromOMDb);
+        formPoster.addEventListener('input', updateFormPosterPreview);
+        clearPosterBtn.addEventListener('click', () => {
+            formPoster.value = '';
+            updateFormPosterPreview();
+        });
         document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
         document.getElementById('emptyAddBtn').addEventListener('click', openAddModal);
         document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
         document.getElementById('cancelItemModalBtn').addEventListener('click', closeItemModal);
         itemModal.addEventListener('click', (e) => { if (e.target === itemModal) closeItemModal(); });
+
+        // Poster Lightbox Triggers
+        document.getElementById('closePosterLightboxBtn').addEventListener('click', closePosterLightbox);
+        posterLightboxModal.addEventListener('click', (e) => { if (e.target === posterLightboxModal) closePosterLightbox(); });
 
         // Delete Modal Triggers
         document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
@@ -1177,18 +1495,21 @@
         // Settings Modal Triggers
         document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
             apiKeyInput.value = loadApiKey();
+            setPosterFetchStatus('');
             settingsModal.classList.remove('hidden');
             setTimeout(() => apiKeyInput.focus(), 50);
         });
         document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
         document.getElementById('cancelSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
         settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+        refreshPostersBtn.addEventListener('click', () => fetchMissingPosters({ force: true }));
         settingsForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const newKey = apiKeyInput.value.trim();
             if (newKey) {
                 saveApiKey(newKey);
                 settingsModal.classList.add('hidden');
+                fetchMissingPosters();
             }
         });
 
@@ -1211,6 +1532,7 @@
             saveCheckedState();
             resetModal.classList.add('hidden');
             renderList();
+            fetchMissingPosters();
         });
 
         // Filters, Search, Sort
@@ -1254,14 +1576,16 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeItemModal();
+                closePosterLightbox();
                 closeDeleteModal();
                 resetModal.classList.add('hidden');
                 settingsModal.classList.add('hidden');
             }
         });
 
-        // Initial Render
+        // Initial Render & Background Poster Fetch
         renderList();
+        fetchMissingPosters();
     </script>
     <script>
         if ('serviceWorker' in navigator) {
