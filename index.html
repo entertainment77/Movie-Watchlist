@@ -73,7 +73,7 @@
         }
     </style>
     <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
@@ -1069,23 +1069,6 @@
             setTimeout(() => formTitle.focus(), 50);
         }
 
-        function openEditModal(id) {
-            const item = watchlistItems.find(i => i.id === id);
-            if (!item) return;
-            itemModalTitle.textContent = 'Edit Entry';
-            saveItemBtn.textContent = 'Save Changes';
-            formItemId.value = String(item.id);
-            formTitle.value = item.title;
-            formType.value = item.type;
-            formCategory.value = item.category;
-            formSubcategory.value = item.subcategory || '';
-            formRelease.value = item.releaseLabel === 'Upcoming/TBD' ? '' : item.releaseLabel;
-            formRuntime.value = item.runtimeMin !== null ? item.runtimeMin : '';
-            formRtScore.value = item.rtLabel === 'TBD' ? '' : item.rtLabel;
-            itemModal.classList.remove('hidden');
-            setTimeout(() => formTitle.focus(), 50);
-        }
-
         function closeItemModal() {
             itemModal.classList.add('hidden');
         }
@@ -1176,6 +1159,21 @@
         document.getElementById('cancelItemModalBtn').addEventListener('click', closeItemModal);
         itemModal.addEventListener('click', (e) => { if (e.target === itemModal) closeItemModal(); });
 
+        // Delete Modal Triggers
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (pendingDeleteId === null) return;
+            watchlistItems = watchlistItems.filter(item => item.id !== pendingDeleteId);
+            checkedIds.delete(pendingDeleteId);
+            saveItemsState();
+            saveCheckedState();
+            closeDeleteModal();
+            renderList();
+        });
+        deleteModal.addEventListener('click', (e) => {
+            if (e.target === deleteModal) closeDeleteModal();
+        });
+
         // Settings Modal Triggers
         document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
             apiKeyInput.value = loadApiKey();
@@ -1261,34 +1259,18 @@
                 settingsModal.classList.add('hidden');
             }
         });
-// Fix Delete Modal Cancel & Confirm buttons
-document.getElementById('cancelDeleteBtn')?.addEventListener('click', () => {
-    closeDeleteModal();
-});
 
-document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-    if (pendingDeleteId !== null) {
-        items = items.filter(item => item.id !== pendingDeleteId);
-        if (typeof saveItems === 'function') saveItems();
-        if (typeof saveData === 'function') saveData();
-        renderList();
-        closeDeleteModal();
-    }
-});
-
-// Optional: Clicking the dark backdrop closes the delete modal too
-document.getElementById('deleteModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'deleteModal') {
-        closeDeleteModal();
-    }
-});
         // Initial Render
         renderList();
     </script>
     <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+                .then((reg) => {
+                    reg.update();
+                })
+                .catch(() => {});
+        }
+    </script>
 </body>
 </html>
