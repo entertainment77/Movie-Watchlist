@@ -1261,7 +1261,27 @@
                 settingsModal.classList.add('hidden');
             }
         });
+// Fix Delete Modal Cancel & Confirm buttons
+document.getElementById('cancelDeleteBtn')?.addEventListener('click', () => {
+    closeDeleteModal();
+});
 
+document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
+    if (pendingDeleteId !== null) {
+        items = items.filter(item => item.id !== pendingDeleteId);
+        if (typeof saveItems === 'function') saveItems();
+        if (typeof saveData === 'function') saveData();
+        renderList();
+        closeDeleteModal();
+    }
+});
+
+// Optional: Clicking the dark backdrop closes the delete modal too
+document.getElementById('deleteModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'deleteModal') {
+        closeDeleteModal();
+    }
+});
         // Initial Render
         renderList();
     </script>
