@@ -71,6 +71,63 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Stacked & Off-Centered OTT App Icons */
+        .ott-stack {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            height: 28px;
+            width: var(--rest-w, 26px);
+            transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            vertical-align: middle;
+        }
+        .ott-stack:hover,
+        .ott-stack:focus-visible {
+            width: var(--hover-w, 26px);
+        }
+        .ott-stack-item {
+            position: absolute;
+            top: 2px;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 0 1.5px #18181b;
+            transform: translate(var(--rest-x, 0px), var(--rest-y, 0px)) scale(var(--rest-scale, 1)) rotate(var(--rest-rot, 0deg));
+            opacity: var(--rest-opacity, 1);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            transform-origin: center center;
+        }
+        .ott-stack:hover .ott-stack-item,
+        .ott-stack:focus-visible .ott-stack-item {
+            transform: translate(var(--hover-x, 0px), 0px) scale(1) rotate(0deg);
+            opacity: 1;
+        }
+        .ott-extra-badge {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: 20px;
+            min-width: 20px;
+            padding: 0 4px;
+            border-radius: 6px;
+            background: #27272a;
+            color: #e4e4e7;
+            font-size: 9px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 0 1.5px #18181b;
+            transform: translate(var(--rest-x, 0px), var(--rest-y, 0px));
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ott-stack:hover .ott-extra-badge,
+        .ott-stack:focus-visible .ott-extra-badge {
+            transform: translate(var(--hover-x, 0px), 0px);
+        }
     </style>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -98,8 +155,8 @@
                 <button
                     id="openSettingsModalBtn"
                     type="button"
-                    title="API Settings"
-                    aria-label="OMDb API Settings"
+                    title="API & OTT Settings"
+                    aria-label="API and OTT Settings"
                     class="inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-400 bg-zinc-900/90 hover:bg-zinc-800 hover:text-zinc-100 border border-zinc-800 transition-all duration-150 cursor-pointer"
                 >
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -177,7 +234,7 @@
                 <input
                     id="searchInput"
                     type="text"
-                    placeholder="Search title or actor..."
+                    placeholder="Search title, actor, or OTT..."
                     class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all"
                 >
                 <button
@@ -394,6 +451,23 @@
                     </div>
                 </div>
 
+                <!-- Streaming On (OTT Platforms) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="block text-xs font-medium text-zinc-400">Streaming On (OTT) <span class="text-zinc-600">(tap one or more)</span></span>
+                        <button
+                            type="button"
+                            id="clearFormOttBtn"
+                            class="hidden text-[11px] font-medium text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div id="formOttPicker" class="flex flex-wrap gap-1.5">
+                        <!-- OTT icon toggles injected via JS -->
+                    </div>
+                </div>
+
                 <!-- Poster URL + Preview -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
@@ -440,6 +514,47 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Quick OTT Modal (tap OTT stack on any row to view/edit platforms) -->
+    <div id="ottQuickModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-base font-semibold text-white">Available On (OTT)</h2>
+                    <p id="ottQuickTitle" class="text-xs text-zinc-400 mt-0.5 truncate max-w-[260px]"></p>
+                </div>
+                <button
+                    type="button"
+                    id="closeOttQuickBtn"
+                    aria-label="Close OTT picker"
+                    class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="ottQuickGrid" class="flex flex-wrap gap-2 my-4">
+                <!-- OTT icon toggles injected via JS -->
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-zinc-800/80">
+                <button
+                    type="button"
+                    id="clearOttQuickBtn"
+                    class="text-xs font-medium text-zinc-400 hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                    Clear All
+                </button>
+                <button
+                    type="button"
+                    id="saveOttQuickBtn"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                >
+                    Done
+                </button>
+            </div>
         </div>
     </div>
 
@@ -544,9 +659,9 @@
         </div>
     </div>
 
-    <!-- Settings Modal (OMDb API Key & Posters) -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+    <!-- Settings Modal (OMDb + TMDB OTT Auto-Fetch) -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
@@ -555,8 +670,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-semibold text-white">OMDb API Settings</h2>
-                        <p class="text-xs text-zinc-400">Used to auto-fill details &amp; posters.</p>
+                        <h2 class="text-base font-semibold text-white">API &amp; OTT Settings</h2>
+                        <p class="text-xs text-zinc-400">Details, posters &amp; streaming icons.</p>
                     </div>
                 </div>
                 <button
@@ -581,7 +696,6 @@
                         placeholder="e.g., ca46cc5f"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
                     >
-                    <p class="text-[11px] text-zinc-500 mt-1.5">Saved locally in your browser. Pre-configured with your key.</p>
                 </div>
 
                 <!-- Poster Refresh Control -->
@@ -602,6 +716,45 @@
                     <p id="posterFetchStatus" class="hidden text-[11px] mt-2 text-zinc-400"></p>
                 </div>
 
+                <!-- Optional TMDB Key for Auto-Fetching OTT Platforms -->
+                <div class="pt-3 border-t border-zinc-800/80 space-y-2.5">
+                    <div>
+                        <label for="tmdbKeyInput" class="block text-xs font-medium text-zinc-300 mb-1">TMDB API Key <span class="text-zinc-500 font-normal">(optional, auto-fetches OTTs)</span></label>
+                        <input
+                            id="tmdbKeyInput"
+                            type="text"
+                            placeholder="Paste free TMDB v3 key or v4 token"
+                            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                        >
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <label for="ottRegionSelect" class="text-[11px] text-zinc-400">Region:</label>
+                            <select
+                                id="ottRegionSelect"
+                                class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500/60 cursor-pointer"
+                            >
+                                <option value="IN">India (IN)</option>
+                                <option value="US">United States (US)</option>
+                                <option value="GB">United Kingdom (GB)</option>
+                                <option value="CA">Canada (CA)</option>
+                                <option value="AU">Australia (AU)</option>
+                            </select>
+                        </div>
+                        <button
+                            type="button"
+                            id="refreshOttBtn"
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Fetch OTTs
+                        </button>
+                    </div>
+                    <p id="ottFetchStatus" class="hidden text-[11px] text-zinc-400"></p>
+                    <p class="text-[10px] text-zinc-500 leading-relaxed">
+                        Without a TMDB key, you can still tag OTT icons anytime in Edit. Streaming availability via TMDB / JustWatch.
+                    </p>
+                </div>
+
                 <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800/80">
                     <button
                         type="button"
@@ -614,7 +767,7 @@
                         type="submit"
                         class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
                     >
-                        Save Key
+                        Save
                     </button>
                 </div>
             </form>
@@ -626,9 +779,12 @@
         const ITEMS_STORAGE_KEY = 'movie_watchlist_items_v2';
         const CHECKED_STORAGE_KEY = 'movie_watchlist_checked_v2';
         const API_KEY_STORAGE_KEY = 'movie_watchlist_omdb_key_v1';
+        const TMDB_KEY_STORAGE_KEY = 'movie_watchlist_tmdb_key_v1';
+        const OTT_REGION_STORAGE_KEY = 'movie_watchlist_ott_region_v1';
         const SORT_STORAGE_KEY = 'movie_watchlist_sort_v1';
         const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
-        const POSTER_RETRY_MS = 24 * 60 * 60 * 1000; // 24h before retrying missing posters
+        const POSTER_RETRY_MS = 24 * 60 * 60 * 1000;
+        const OTT_RETRY_MS = 3 * 24 * 60 * 60 * 1000;
 
         const VALID_SORTS = new Set([
             'oldest',
@@ -640,6 +796,72 @@
             'highest_rt',
             'title_asc'
         ]);
+
+        // --- Built-in Crisp SVG OTT App Icons ---
+        const OTT_PLATFORMS = [
+            {
+                id: 'netflix',
+                name: 'Netflix',
+                match: ['netflix'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#0d0d0d"/><path d="M9.5 6h4.2v20H9.5z" fill="#b20710"/><path d="M18.3 6h4.2v20h-4.2z" fill="#b20710"/><path d="M9.5 6h4.3l8.7 20h-4.3z" fill="#e50914"/></svg>`
+            },
+            {
+                id: 'prime',
+                name: 'Prime Video',
+                match: ['amazon prime', 'prime video', 'amazon video'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><defs><linearGradient id="pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0578ff"/><stop offset="100%" stop-color="#00a8e1"/></linearGradient></defs><rect width="32" height="32" fill="url(#pv)"/><text x="16" y="15.5" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="8.6" letter-spacing="-0.3">prime</text><path d="M7.5 19.6c4.8 3.2 11.4 3.2 16.3.1" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/><path d="M21.8 18.7l2.9.6-.9 2.7" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'jiohotstar',
+                name: 'JioHotstar',
+                match: ['jiohotstar', 'hotstar', 'jiocinema', 'disney plus', 'disney+'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><defs><linearGradient id="jh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d2c96"/><stop offset="55%" stop-color="#7c1fa2"/><stop offset="100%" stop-color="#e11d74"/></linearGradient></defs><rect width="32" height="32" fill="url(#jh)"/><path d="M16 5.5l2.5 7.4 7.5 2.5-7.5 2.5-2.5 7.6-2.5-7.6-7.5-2.5 7.5-2.5z" fill="#ffffff"/></svg>`
+            },
+            {
+                id: 'appletv',
+                name: 'Apple TV+',
+                match: ['apple tv'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#18181b"/><text x="16" y="20" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="11.5" letter-spacing="-0.5">tv+</text></svg>`
+            },
+            {
+                id: 'sonyliv',
+                name: 'SonyLIV',
+                match: ['sony liv', 'sonyliv'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#111827"/><rect x="4" y="24.5" width="24" height="2.6" rx="1.3" fill="#f59e0b"/><text x="16" y="19.5" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11">LIV</text></svg>`
+            },
+            {
+                id: 'zee5',
+                name: 'ZEE5',
+                match: ['zee5'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#1b0933"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="48 16"/><text x="16" y="20" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11">Z5</text></svg>`
+            },
+            {
+                id: 'lionsgate',
+                name: 'Lionsgate Play',
+                match: ['lionsgate'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#0f172a"/><text x="16" y="20" text-anchor="middle" fill="#fbbf24" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.4">LG</text></svg>`
+            },
+            {
+                id: 'mubi',
+                name: 'MUBI',
+                match: ['mubi'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#001489"/><circle cx="10" cy="11" r="2.2" fill="#fff"/><circle cx="16" cy="11" r="2.2" fill="#fff"/><circle cx="10" cy="16" r="2.2" fill="#fff"/><circle cx="16" cy="16" r="2.2" fill="#fff"/><circle cx="22" cy="16" r="2.2" fill="#fff"/><circle cx="10" cy="21" r="2.2" fill="#fff"/><circle cx="16" cy="21" r="2.2" fill="#fff"/></svg>`
+            },
+            {
+                id: 'youtube',
+                name: 'YouTube',
+                match: ['youtube'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#dc2626"/><path d="M13 10.5l9.5 5.5-9.5 5.5z" fill="#ffffff"/></svg>`
+            },
+            {
+                id: 'max',
+                name: 'Max',
+                match: ['max', 'hbo'],
+                svg: `<svg viewBox="0 0 32 32" class="w-full h-full block"><rect width="32" height="32" fill="#002be7"/><text x="16" y="19.8" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="10.2" letter-spacing="-0.3">max</text></svg>`
+            }
+        ];
+
+        const OTT_BY_ID = Object.fromEntries(OTT_PLATFORMS.map(p => [p.id, p]));
 
         const POSTER_PLACEHOLDER_HTML = `
             <div class="w-full h-full flex items-center justify-center bg-zinc-950/90 text-zinc-600">
@@ -662,10 +884,10 @@
             { id: 9, title: 'Once Upon a Time in Hollywood', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Jul 2019', sortDate: 201907, runtimeMin: 161, runtimeLabel: '161 min (2h 41m)', rtLabel: '70%', rtScore: 70, rtTier: 'mid' },
             { id: 10, title: 'Dune', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Oct 2021', sortDate: 202110, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '90%', rtScore: 90, rtTier: 'high' },
             { id: 11, title: 'Bullet Train', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Aug 2022', sortDate: 202208, runtimeMin: 126, runtimeLabel: '126 min (2h 6m)', rtLabel: '76%', rtScore: 76, rtTier: 'mid' },
-            { id: 12, title: 'Killers of the Flower Moon', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Oct 2023', sortDate: 202310, runtimeMin: 206, runtimeLabel: '206 min (3h 26m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
-            { id: 13, title: 'The Killer', type: 'Movie', category: 'Random', subcategory: 'Fincher 2023', releaseLabel: 'Nov 2023', sortDate: 202311, runtimeMin: 118, runtimeLabel: '118 min (1h 58m)', rtLabel: '61%', rtScore: 61, rtTier: 'mid' },
-            { id: 14, title: 'Dune: Part Two', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Mar 2024', sortDate: 202403, runtimeMin: 165, runtimeLabel: '165 min (2h 45m)', rtLabel: '95%', rtScore: 95, rtTier: 'high' },
-            { id: 15, title: 'G20', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Apr 2025', sortDate: 202504, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: 'Mixed/Low', rtScore: 40, rtTier: 'low' },
+            { id: 12, title: 'Killers of the Flower Moon', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Oct 2023', sortDate: 202310, runtimeMin: 206, runtimeLabel: '206 min (3h 26m)', rtLabel: '84%', rtScore: 84, rtTier: 'high', ott: ['appletv'] },
+            { id: 13, title: 'The Killer', type: 'Movie', category: 'Random', subcategory: 'Fincher 2023', releaseLabel: 'Nov 2023', sortDate: 202311, runtimeMin: 118, runtimeLabel: '118 min (1h 58m)', rtLabel: '61%', rtScore: 61, rtTier: 'mid', ott: ['netflix'] },
+            { id: 14, title: 'Dune: Part Two', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Mar 2024', sortDate: 202403, runtimeMin: 165, runtimeLabel: '165 min (2h 45m)', rtLabel: '95%', rtScore: 95, rtTier: 'high', ott: ['netflix'] },
+            { id: 15, title: 'G20', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Apr 2025', sortDate: 202504, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: 'Mixed/Low', rtScore: 40, rtTier: 'low', ott: ['prime'] },
             { id: 16, title: 'F1', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Jun 2025', sortDate: 202506, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '~97%', rtScore: 97, rtTier: 'high' },
             { id: 17, title: 'One Battle After Another', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Sep 2025', sortDate: 202509, runtimeMin: 160, runtimeLabel: '~160 min (~2h 40m)', rtLabel: '~88%', rtScore: 88, rtTier: 'high' },
             { id: 18, title: 'Send Help', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Jan 2026', sortDate: 202601, runtimeMin: 113, runtimeLabel: '~113 min (~1h 53m)', rtLabel: '87%', rtScore: 87, rtTier: 'high' },
@@ -680,15 +902,25 @@
             { id: 27, title: 'John Wick universe', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2014–2025', sortDate: 201410, runtimeMin: null, runtimeLabel: '~101–169 min/film', rtLabel: '81%–93%', rtScore: 87, rtTier: 'high' }
         ];
 
+        const DEFAULT_OTT_BY_ID = Object.fromEntries(
+            DEFAULT_ITEMS.filter(i => Array.isArray(i.ott)).map(i => [i.id, i.ott])
+        );
+
         // --- App State ---
         function loadItemsState() {
             try {
                 const raw = localStorage.getItem(ITEMS_STORAGE_KEY);
-                if (!raw) return DEFAULT_ITEMS.map(item => ({ ...item }));
+                if (!raw) return DEFAULT_ITEMS.map(item => ({ ...item, ott: item.ott ? [...item.ott] : [] }));
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : DEFAULT_ITEMS.map(item => ({ ...item }));
+                if (!Array.isArray(parsed)) return DEFAULT_ITEMS.map(item => ({ ...item, ott: item.ott ? [...item.ott] : [] }));
+                return parsed.map(item => {
+                    if (item.ott === undefined && DEFAULT_OTT_BY_ID[item.id]) {
+                        return { ...item, ott: [...DEFAULT_OTT_BY_ID[item.id]] };
+                    }
+                    return item;
+                });
             } catch (err) {
-                return DEFAULT_ITEMS.map(item => ({ ...item }));
+                return DEFAULT_ITEMS.map(item => ({ ...item, ott: item.ott ? [...item.ott] : [] }));
             }
         }
 
@@ -730,6 +962,34 @@
             } catch (err) {}
         }
 
+        function loadTmdbKey() {
+            try {
+                return (localStorage.getItem(TMDB_KEY_STORAGE_KEY) || '').trim();
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function saveTmdbKey(key) {
+            try {
+                localStorage.setItem(TMDB_KEY_STORAGE_KEY, (key || '').trim());
+            } catch (err) {}
+        }
+
+        function loadOttRegion() {
+            try {
+                return (localStorage.getItem(OTT_REGION_STORAGE_KEY) || 'IN').trim().toUpperCase();
+            } catch (err) {
+                return 'IN';
+            }
+        }
+
+        function saveOttRegion(region) {
+            try {
+                localStorage.setItem(OTT_REGION_STORAGE_KEY, (region || 'IN').trim().toUpperCase());
+            } catch (err) {}
+        }
+
         let watchlistItems = loadItemsState();
         let checkedIds = loadCheckedState();
         let activeFilter = 'all';
@@ -738,6 +998,10 @@
         let searchQuery = '';
         let pendingDeleteId = null;
         let isFetchingPosters = false;
+        let isFetchingOtts = false;
+        let formSelectedOtt = [];
+        let quickOttItemId = null;
+        let quickSelectedOtt = [];
 
         // --- DOM Elements ---
         const watchlistContainer = document.getElementById('watchlistContainer');
@@ -766,11 +1030,17 @@
         const formRelease = document.getElementById('formRelease');
         const formRuntime = document.getElementById('formRuntime');
         const formRtScore = document.getElementById('formRtScore');
+        const formOttPicker = document.getElementById('formOttPicker');
+        const clearFormOttBtn = document.getElementById('clearFormOttBtn');
         const formPoster = document.getElementById('formPoster');
         const formPosterPreview = document.getElementById('formPosterPreview');
         const formPosterPlaceholder = document.getElementById('formPosterPlaceholder');
         const clearPosterBtn = document.getElementById('clearPosterBtn');
         const saveItemBtn = document.getElementById('saveItemBtn');
+
+        const ottQuickModal = document.getElementById('ottQuickModal');
+        const ottQuickTitle = document.getElementById('ottQuickTitle');
+        const ottQuickGrid = document.getElementById('ottQuickGrid');
 
         const posterLightboxModal = document.getElementById('posterLightboxModal');
         const posterLightboxImg = document.getElementById('posterLightboxImg');
@@ -783,14 +1053,18 @@
         const settingsModal = document.getElementById('settingsModal');
         const settingsForm = document.getElementById('settingsForm');
         const apiKeyInput = document.getElementById('apiKeyInput');
+        const tmdbKeyInput = document.getElementById('tmdbKeyInput');
+        const ottRegionSelect = document.getElementById('ottRegionSelect');
         const refreshPostersBtn = document.getElementById('refreshPostersBtn');
         const posterFetchStatus = document.getElementById('posterFetchStatus');
+        const refreshOttBtn = document.getElementById('refreshOttBtn');
+        const ottFetchStatus = document.getElementById('ottFetchStatus');
         const fetchOmdbBtn = document.getElementById('fetchOmdbBtn');
         const fetchSpinner = document.getElementById('fetchSpinner');
         const fetchBtnText = document.getElementById('fetchBtnText');
         const fetchStatusMsg = document.getElementById('fetchStatusMsg');
 
-        // --- LocalStorage & Poster Helpers ---
+        // --- LocalStorage & OTT Helpers ---
         function loadApiKey() {
             try {
                 const stored = localStorage.getItem(API_KEY_STORAGE_KEY);
@@ -812,6 +1086,293 @@
             if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
             if (/^https:\/\//i.test(trimmed) || /^data:image\//i.test(trimmed)) return trimmed;
             return '';
+        }
+
+        function normalizeOttEntry(entry) {
+            if (typeof entry === 'string') {
+                const known = OTT_BY_ID[entry];
+                return known ? { id: known.id, name: known.name, svg: known.svg, logo: '' } : null;
+            }
+            if (entry && typeof entry === 'object') {
+                if (entry.id && OTT_BY_ID[entry.id]) {
+                    const known = OTT_BY_ID[entry.id];
+                    return { id: known.id, name: known.name, svg: known.svg, logo: '' };
+                }
+                const logo = sanitizePosterUrl(entry.logo);
+                if (entry.name && logo) {
+                    return { id: String(entry.id || entry.name), name: String(entry.name), svg: '', logo };
+                }
+            }
+            return null;
+        }
+
+        function getNormalizedOtts(item) {
+            if (!Array.isArray(item.ott)) return [];
+            const seen = new Set();
+            const list = [];
+            item.ott.forEach(entry => {
+                const norm = normalizeOttEntry(entry);
+                if (norm && !seen.has(norm.id)) {
+                    seen.add(norm.id);
+                    list.push(norm);
+                }
+            });
+            return list;
+        }
+
+        function renderOttIconContent(platform) {
+            if (platform.svg) return platform.svg;
+            if (platform.logo) {
+                return `<img src="${escapeHtml(platform.logo)}" alt="${escapeHtml(platform.name)}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover">`;
+            }
+            return `<div class="w-full h-full flex items-center justify-center bg-zinc-800 text-[9px] font-bold text-zinc-200">${escapeHtml(platform.name.slice(0, 2).toUpperCase())}</div>`;
+        }
+
+        function renderOttStackHtml(item) {
+            const platforms = getNormalizedOtts(item);
+            if (platforms.length === 0) return '';
+
+            const visible = platforms.slice(0, 3);
+            const extraCount = platforms.length - visible.length;
+            const namesLabel = platforms.map(p => p.name).join(', ');
+
+            // Stacked off-centered geometry (each extra icon sits behind & slightly down-right)
+            const restOffsets = [
+                { x: 0, y: 0, scale: 1, rot: 0, opacity: 1, z: 30 },
+                { x: 9, y: 3, scale: 0.92, rot: 6, opacity: 0.94, z: 20 },
+                { x: 17, y: 5, scale: 0.85, rot: 11, opacity: 0.86, z: 10 }
+            ];
+
+            const restW = 26 + (visible.length - 1) * 9 + (extraCount > 0 ? 14 : 0);
+            const hoverW = visible.length * 28 - 2 + (extraCount > 0 ? 24 : 0);
+
+            const itemsHtml = visible.map((platform, idx) => {
+                const pos = restOffsets[idx] || restOffsets[2];
+                const hoverX = idx * 28;
+                return `
+                    <span
+                        class="ott-stack-item"
+                        style="z-index:${pos.z}; --rest-x:${pos.x}px; --rest-y:${pos.y}px; --rest-scale:${pos.scale}; --rest-rot:${pos.rot}deg; --rest-opacity:${pos.opacity}; --hover-x:${hoverX}px;"
+                    >
+                        ${renderOttIconContent(platform)}
+                    </span>
+                `;
+            }).join('');
+
+            const extraHtml = extraCount > 0
+                ? `<span class="ott-extra-badge" style="z-index:5; --rest-x:${24 + (visible.length - 1) * 7}px; --rest-y:4px; --hover-x:${visible.length * 28}px;">+${extraCount}</span>`
+                : '';
+
+            return `
+                <button
+                    type="button"
+                    data-action="ott"
+                    data-id="${item.id}"
+                    title="Streaming on: ${escapeHtml(namesLabel)} (click to edit)"
+                    aria-label="Streaming on ${escapeHtml(namesLabel)}"
+                    class="ott-stack cursor-pointer focus:outline-none"
+                    style="--rest-w:${restW}px; --hover-w:${hoverW}px;"
+                >
+                    ${itemsHtml}${extraHtml}
+                </button>
+            `;
+        }
+
+        function renderOttPickerButtons(containerEl, selectedList, onToggle) {
+            const selectedIds = new Set(selectedList.map(e => (typeof e === 'string' ? e : e.id)));
+            containerEl.innerHTML = OTT_PLATFORMS.map(p => {
+                const active = selectedIds.has(p.id);
+                return `
+                    <button
+                        type="button"
+                        data-ott-id="${p.id}"
+                        title="${escapeHtml(p.name)}"
+                        class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer
+                            ${active
+                                ? 'bg-emerald-500/15 border-emerald-400/70 text-white ring-1 ring-emerald-400/30'
+                                : 'bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                            }"
+                    >
+                        <span class="w-5 h-5 rounded-md overflow-hidden shrink-0 shadow-sm">${p.svg}</span>
+                        <span class="text-[11px]">${escapeHtml(p.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            containerEl.querySelectorAll('button[data-ott-id]').forEach(btn => {
+                btn.addEventListener('click', () => onToggle(btn.dataset.ottId));
+            });
+        }
+
+        function toggleOttInArray(arr, platformId) {
+            const idx = arr.findIndex(e => (typeof e === 'string' ? e : e.id) === platformId);
+            if (idx !== -1) arr.splice(idx, 1);
+            else arr.push(platformId);
+        }
+
+        function refreshFormOttPicker() {
+            clearFormOttBtn.classList.toggle('hidden', formSelectedOtt.length === 0);
+            renderOttPickerButtons(formOttPicker, formSelectedOtt, (platformId) => {
+                toggleOttInArray(formSelectedOtt, platformId);
+                refreshFormOttPicker();
+            });
+        }
+
+        function refreshQuickOttPicker() {
+            renderOttPickerButtons(ottQuickGrid, quickSelectedOtt, (platformId) => {
+                toggleOttInArray(quickSelectedOtt, platformId);
+                refreshQuickOttPicker();
+            });
+        }
+
+        function mapTmdbProvider(provider) {
+            const lower = String(provider.provider_name || '').toLowerCase();
+            for (const builtIn of OTT_PLATFORMS) {
+                if (builtIn.match.some(keyword => lower.includes(keyword))) {
+                    return builtIn.id;
+                }
+            }
+            if (provider.logo_path && provider.provider_name) {
+                return {
+                    id: `tmdb_${provider.provider_id}`,
+                    name: provider.provider_name,
+                    logo: `https://image.tmdb.org/t/p/w92${provider.logo_path}`
+                };
+            }
+            return null;
+        }
+
+        async function tmdbFetchJson(path, paramsObj = {}) {
+            const key = loadTmdbKey();
+            if (!key) return null;
+            const isBearer = key.length > 40 && key.includes('.');
+            const params = new URLSearchParams(paramsObj);
+            if (!isBearer) params.set('api_key', key);
+            const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
+            const res = await fetch(`https://api.themoviedb.org/3${path}?${params.toString()}`, { headers });
+            if (!res.ok) {
+                if (res.status === 401) throw new Error('Invalid TMDB API key.');
+                throw new Error(`TMDB error (${res.status}).`);
+            }
+            return res.json();
+        }
+
+        async function fetchOttForTitle(title, type, year) {
+            const key = loadTmdbKey();
+            if (!key) return null;
+            const cleanTitle = cleanTitleForOmdb(title);
+            if (!cleanTitle) return [];
+
+            const mediaType = type === 'Series' ? 'tv' : 'movie';
+            const searchParams = { query: cleanTitle };
+            if (year && mediaType === 'movie') searchParams.year = year;
+
+            let searchData = await tmdbFetchJson(`/search/${mediaType}`, searchParams);
+            if ((!searchData || !searchData.results || searchData.results.length === 0) && year && mediaType === 'movie') {
+                searchData = await tmdbFetchJson(`/search/${mediaType}`, { query: cleanTitle });
+            }
+            if ((!searchData || !searchData.results || searchData.results.length === 0) && mediaType === 'tv') {
+                searchData = await tmdbFetchJson(`/search/movie`, { query: cleanTitle });
+            }
+
+            const firstMatch = searchData?.results?.[0];
+            if (!firstMatch) return [];
+
+            const resolvedMedia = firstMatch.title ? 'movie' : 'tv';
+            const provData = await tmdbFetchJson(`/${resolvedMedia}/${firstMatch.id}/watch/providers`);
+            const region = loadOttRegion();
+            const regional = provData?.results?.[region];
+            if (!regional) return [];
+
+            const rawProviders = [
+                ...(Array.isArray(regional.flatrate) ? regional.flatrate : []),
+                ...(Array.isArray(regional.free) ? regional.free : []),
+                ...(Array.isArray(regional.ads) ? regional.ads : [])
+            ];
+
+            const seen = new Set();
+            const mapped = [];
+            rawProviders.forEach(p => {
+                const entry = mapTmdbProvider(p);
+                if (!entry) return;
+                const entryId = typeof entry === 'string' ? entry : entry.id;
+                if (!seen.has(entryId)) {
+                    seen.add(entryId);
+                    mapped.push(entry);
+                }
+            });
+            return mapped;
+        }
+
+        function setOttFetchStatus(message, isError = false) {
+            if (!message) {
+                ottFetchStatus.classList.add('hidden');
+                ottFetchStatus.textContent = '';
+                return;
+            }
+            ottFetchStatus.classList.remove('hidden', 'text-emerald-400', 'text-rose-400', 'text-zinc-400');
+            ottFetchStatus.classList.add(isError ? 'text-rose-400' : 'text-emerald-400');
+            ottFetchStatus.textContent = message;
+        }
+
+        async function fetchMissingOtts({ force = false } = {}) {
+            if (isFetchingOtts) return;
+            const key = loadTmdbKey();
+            if (!key) {
+                if (force) setOttFetchStatus('Add your free TMDB API key first.', true);
+                return;
+            }
+
+            const now = Date.now();
+            const queue = watchlistItems.filter(item => {
+                if (force) return true;
+                if (Array.isArray(item.ott) && item.ott.length > 0) return false;
+                return !item.ottCheckedAt || (now - item.ottCheckedAt > OTT_RETRY_MS);
+            });
+
+            if (queue.length === 0) {
+                if (force) setOttFetchStatus('All titles are already up to date.');
+                return;
+            }
+
+            isFetchingOtts = true;
+            if (force) {
+                refreshOttBtn.disabled = true;
+                refreshOttBtn.textContent = 'Fetching...';
+                setOttFetchStatus(`Checking OTT availability for ${queue.length} title(s)...`);
+            }
+
+            let foundCount = 0;
+            const batchSize = 4;
+            try {
+                for (let i = 0; i < queue.length; i += batchSize) {
+                    const batch = queue.slice(i, i + batchSize);
+                    const results = await Promise.all(batch.map(async (item) => {
+                        const year = getYearForPosterSearch(item);
+                        const otts = await fetchOttForTitle(item.title, item.type, year);
+                        item.ottCheckedAt = Date.now();
+                        if (Array.isArray(otts) && otts.length > 0) {
+                            item.ott = otts;
+                            return true;
+                        }
+                        return false;
+                    }));
+                    foundCount += results.filter(Boolean).length;
+                    saveItemsState();
+                    renderList();
+                }
+                if (force) {
+                    setOttFetchStatus(`Updated OTT icons for ${foundCount} of ${queue.length} title(s) (${loadOttRegion()}).`);
+                }
+            } catch (err) {
+                if (force) setOttFetchStatus(err.message || 'Could not reach TMDB (check key or DNS).', true);
+            } finally {
+                isFetchingOtts = false;
+                if (force) {
+                    refreshOttBtn.disabled = false;
+                    refreshOttBtn.textContent = 'Fetch OTTs';
+                }
+            }
         }
 
         function cleanTitleForOmdb(title) {
@@ -1047,6 +1608,18 @@
                     updateFormPosterPreview();
                 }
 
+                // Also fetch OTT providers if user configured a TMDB key
+                if (loadTmdbKey()) {
+                    try {
+                        const yearMatch = (formRelease.value || '').match(/(19|20)\d{2}/);
+                        const otts = await fetchOttForTitle(formTitle.value, formType.value, yearMatch ? yearMatch[0] : null);
+                        if (Array.isArray(otts) && otts.length > 0) {
+                            formSelectedOtt = otts;
+                            refreshFormOttPicker();
+                        }
+                    } catch (err) {}
+                }
+
                 setFetchStatus(`Loaded details for "${data.Title}". Review & save!`, 'success');
             } catch (err) {
                 setFetchStatus(err.message || 'Could not fetch details from OMDb.', 'error');
@@ -1087,8 +1660,6 @@
             if (typeof item.addedAt === 'number' && !isNaN(item.addedAt)) {
                 return item.addedAt;
             }
-            // Fallback for older items saved before addedAt existed:
-            // preserves creation order via id (always older than real Date.now() timestamps)
             return Number(item.id) || 0;
         }
 
@@ -1188,7 +1759,8 @@
                 if (activeFilter === 'series' && item.type !== 'Series') return false;
                 if (activeCategory !== 'all' && item.category !== activeCategory) return false;
                 if (q) {
-                    const haystack = `${item.title} ${item.category} ${item.subcategory || ''}`.toLowerCase();
+                    const ottNames = getNormalizedOtts(item).map(p => p.name).join(' ');
+                    const haystack = `${item.title} ${item.category} ${item.subcategory || ''} ${ottNames}`.toLowerCase();
                     if (!haystack.includes(q)) return false;
                 }
                 return true;
@@ -1244,6 +1816,7 @@
                 const addedLabel = formattedAdded ? `Added ${formattedAdded}` : '';
                 const metaLine = [item.releaseLabel, item.category, item.subcategory, addedLabel].filter(Boolean).join(' • ');
                 const hasPoster = Boolean(sanitizePosterUrl(item.poster));
+                const ottStackHtml = renderOttStackHtml(item);
 
                 return `
                     <div
@@ -1303,8 +1876,10 @@
                                 </div>
                             </div>
 
-                            <!-- Badges & Row Actions -->
+                            <!-- Badges, OTT Icons & Row Actions -->
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                ${ottStackHtml}
+
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-950/70 text-zinc-300 border border-zinc-800/80 whitespace-nowrap">
                                     <svg class="w-3 h-3 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
@@ -1368,6 +1943,8 @@
             formType.value = 'Movie';
             formCategory.value = 'Random';
             formPoster.value = '';
+            formSelectedOtt = [];
+            refreshFormOttPicker();
             updateFormPosterPreview();
             itemModal.classList.remove('hidden');
             setTimeout(() => formTitle.focus(), 50);
@@ -1387,6 +1964,8 @@
             formRuntime.value = item.runtimeMin !== null ? item.runtimeMin : '';
             formRtScore.value = item.rtLabel === 'TBD' ? '' : item.rtLabel;
             formPoster.value = sanitizePosterUrl(item.poster);
+            formSelectedOtt = Array.isArray(item.ott) ? [...item.ott] : [];
+            refreshFormOttPicker();
             updateFormPosterPreview();
             setFetchStatus('');
             itemModal.classList.remove('hidden');
@@ -1395,6 +1974,21 @@
 
         function closeItemModal() {
             itemModal.classList.add('hidden');
+        }
+
+        function openOttQuickModal(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+            quickOttItemId = id;
+            quickSelectedOtt = Array.isArray(item.ott) ? [...item.ott] : [];
+            ottQuickTitle.textContent = item.title;
+            refreshQuickOttPicker();
+            ottQuickModal.classList.remove('hidden');
+        }
+
+        function closeOttQuickModal() {
+            quickOttItemId = null;
+            ottQuickModal.classList.add('hidden');
         }
 
         function openPosterLightbox(id) {
@@ -1410,9 +2004,13 @@
             posterLightboxImg.src = safeUrl;
             posterLightboxImg.alt = `${item.title} poster`;
             posterLightboxTitle.textContent = item.title;
-            posterLightboxMeta.textContent = [item.releaseLabel, item.runtimeLabel, item.rtLabel !== 'TBD' ? `RT ${item.rtLabel}` : '']
-                .filter(Boolean)
-                .join(' • ');
+            const ottNames = getNormalizedOtts(item).map(p => p.name).join(', ');
+            posterLightboxMeta.textContent = [
+                item.releaseLabel,
+                item.runtimeLabel,
+                item.rtLabel !== 'TBD' ? `RT ${item.rtLabel}` : '',
+                ottNames ? `On ${ottNames}` : ''
+            ].filter(Boolean).join(' • ');
             posterLightboxModal.classList.remove('hidden');
         }
 
@@ -1451,6 +2049,7 @@
                 if (actionBtn.dataset.action === 'edit') openEditModal(id);
                 if (actionBtn.dataset.action === 'delete') openDeleteModal(id);
                 if (actionBtn.dataset.action === 'poster') openPosterLightbox(id);
+                if (actionBtn.dataset.action === 'ott') openOttQuickModal(id);
                 return;
             }
             const row = e.target.closest('.watchlist-row');
@@ -1479,6 +2078,7 @@
             const runtimeMin = runtimeVal && runtimeVal > 0 ? runtimeVal : null;
             const rtMeta = parseRtMeta(formRtScore.value);
             const poster = sanitizePosterUrl(formPoster.value);
+            const ott = [...formSelectedOtt];
 
             const payload = {
                 title,
@@ -1493,7 +2093,9 @@
                 rtScore: rtMeta.rtScore,
                 rtTier: rtMeta.rtTier,
                 poster,
-                posterCheckedAt: poster ? Date.now() : null
+                posterCheckedAt: poster ? Date.now() : null,
+                ott,
+                ottCheckedAt: ott.length > 0 ? Date.now() : null
             };
 
             let targetItem = null;
@@ -1518,10 +2120,26 @@
                     if (fetched) saveItemsState();
                 });
             }
+
+            if (targetItem && ott.length === 0 && loadTmdbKey()) {
+                const year = getYearForPosterSearch(targetItem);
+                fetchOttForTitle(targetItem.title, targetItem.type, year).then((otts) => {
+                    targetItem.ottCheckedAt = Date.now();
+                    if (Array.isArray(otts) && otts.length > 0) {
+                        targetItem.ott = otts;
+                        saveItemsState();
+                        renderList();
+                    }
+                }).catch(() => {});
+            }
         });
 
         // Add / Edit Modal Triggers
         fetchOmdbBtn.addEventListener('click', fetchMovieDetailsFromOMDb);
+        clearFormOttBtn.addEventListener('click', () => {
+            formSelectedOtt = [];
+            refreshFormOttPicker();
+        });
         formPoster.addEventListener('input', updateFormPosterPreview);
         clearPosterBtn.addEventListener('click', () => {
             formPoster.value = '';
@@ -1532,6 +2150,26 @@
         document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
         document.getElementById('cancelItemModalBtn').addEventListener('click', closeItemModal);
         itemModal.addEventListener('click', (e) => { if (e.target === itemModal) closeItemModal(); });
+
+        // Quick OTT Modal Triggers
+        document.getElementById('closeOttQuickBtn').addEventListener('click', closeOttQuickModal);
+        ottQuickModal.addEventListener('click', (e) => { if (e.target === ottQuickModal) closeOttQuickModal(); });
+        document.getElementById('clearOttQuickBtn').addEventListener('click', () => {
+            quickSelectedOtt = [];
+            refreshQuickOttPicker();
+        });
+        document.getElementById('saveOttQuickBtn').addEventListener('click', () => {
+            if (quickOttItemId !== null) {
+                const item = watchlistItems.find(i => i.id === quickOttItemId);
+                if (item) {
+                    item.ott = [...quickSelectedOtt];
+                    item.ottCheckedAt = Date.now();
+                    saveItemsState();
+                    renderList();
+                }
+            }
+            closeOttQuickModal();
+        });
 
         // Poster Lightbox Triggers
         document.getElementById('closePosterLightboxBtn').addEventListener('click', closePosterLightbox);
@@ -1555,7 +2193,10 @@
         // Settings Modal Triggers
         document.getElementById('openSettingsModalBtn').addEventListener('click', () => {
             apiKeyInput.value = loadApiKey();
+            tmdbKeyInput.value = loadTmdbKey();
+            ottRegionSelect.value = loadOttRegion();
             setPosterFetchStatus('');
+            setOttFetchStatus('');
             settingsModal.classList.remove('hidden');
             setTimeout(() => apiKeyInput.focus(), 50);
         });
@@ -1563,14 +2204,20 @@
         document.getElementById('cancelSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
         settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
         refreshPostersBtn.addEventListener('click', () => fetchMissingPosters({ force: true }));
+        refreshOttBtn.addEventListener('click', () => {
+            saveTmdbKey(tmdbKeyInput.value);
+            saveOttRegion(ottRegionSelect.value);
+            fetchMissingOtts({ force: true });
+        });
         settingsForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const newKey = apiKeyInput.value.trim();
-            if (newKey) {
-                saveApiKey(newKey);
-                settingsModal.classList.add('hidden');
-                fetchMissingPosters();
-            }
+            if (newKey) saveApiKey(newKey);
+            saveTmdbKey(tmdbKeyInput.value);
+            saveOttRegion(ottRegionSelect.value);
+            settingsModal.classList.add('hidden');
+            fetchMissingPosters();
+            if (loadTmdbKey()) fetchMissingOtts();
         });
 
         // Reset Modal Triggers
@@ -1586,13 +2233,14 @@
         });
 
         document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
-            watchlistItems = DEFAULT_ITEMS.map(item => ({ ...item }));
+            watchlistItems = DEFAULT_ITEMS.map(item => ({ ...item, ott: item.ott ? [...item.ott] : [] }));
             checkedIds.clear();
             saveItemsState();
             saveCheckedState();
             resetModal.classList.add('hidden');
             renderList();
             fetchMissingPosters();
+            if (loadTmdbKey()) fetchMissingOtts();
         });
 
         // Filters, Search, Sort
@@ -1637,6 +2285,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeItemModal();
+                closeOttQuickModal();
                 closePosterLightbox();
                 closeDeleteModal();
                 resetModal.classList.add('hidden');
@@ -1644,9 +2293,10 @@
             }
         });
 
-        // Initial Render & Background Poster Fetch
+        // Initial Render & Background Fetches
         renderList();
         fetchMissingPosters();
+        if (loadTmdbKey()) fetchMissingOtts();
     </script>
     <script>
         if ('serviceWorker' in navigator) {
