@@ -8,15 +8,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Watchlist">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
     <title>Movie Watchlist Checklist</title>
     <!-- Tailwind CSS -->
-    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter Font -->
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap)" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -1512,7 +1512,7 @@
                 return {
                     id: `tmdb_${provider.provider_id}`,
                     name: provider.provider_name,
-                    logo: `[https://image.tmdb.org/t/p/w92$](https://image.tmdb.org/t/p/w92$){provider.logo_path}`
+                    logo: `https://image.tmdb.org/t/p/w92${provider.logo_path}`
                 };
             }
             return null;
@@ -1525,7 +1525,7 @@
             const params = new URLSearchParams(paramsObj);
             if (!isBearer) params.set('api_key', key);
             const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
-            const res = await fetch(`[https://api.themoviedb.org/3$](https://api.themoviedb.org/3$){path}?${params.toString()}`, { headers });
+            const res = await fetch(`https://api.themoviedb.org/3${path}?${params.toString()}`, { headers });
             if (!res.ok) {
                 if (res.status === 401) throw new Error('Invalid TMDB API key.');
                 throw new Error(`TMDB error (${res.status}).`);
@@ -1733,7 +1733,7 @@
         async function queryOmdbPoster(title, year, apiKey) {
             const params = new URLSearchParams({ t: title, apikey: apiKey });
             if (year) params.set('y', year);
-            const res = await fetch(`[https://www.omdbapi.com/?$](https://www.omdbapi.com/?$){params.toString()}`);
+            const res = await fetch(`https://www.omdbapi.com/?${params.toString()}`);
             if (!res.ok) return '';
             const data = await res.json();
             if (data.Response === 'True' && data.Poster && data.Poster !== 'N/A') {
@@ -1855,7 +1855,7 @@
             setFetchStatus('Searching OMDb...', 'info');
 
             try {
-                const url = `[https://www.omdbapi.com/?t=$](https://www.omdbapi.com/?t=$){encodeURIComponent(cleanTitleForOmdb(title))}&apikey=${encodeURIComponent(apiKey)}`;
+                const url = `https://www.omdbapi.com/?t=${encodeURIComponent(cleanTitleForOmdb(title))}&apikey=${encodeURIComponent(apiKey)}`;
                 const res = await fetch(url);
                 if (!res.ok) {
                     if (res.status === 401) {
