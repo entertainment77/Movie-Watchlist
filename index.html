@@ -8,15 +8,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Watchlist">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='72' height='72' rx='14' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='4'/%3E%3Cpath d='M32 30v40M68 30v40M22 40h10M68 40h10M22 50h56M22 60h10M68 60h10' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
     <title>Movie Watchlist Checklist</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
     <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap)" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -56,14 +56,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #3f3f46;
         }
-        @keyframes checkPop {
-            0% { transform: scale(0.85); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-        .animate-check-pop {
-            animation: checkPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -72,14 +64,194 @@
             scrollbar-width: none;
         }
 
-        /* Stacked & Off-Centered OTT App Icons */
+        /* --- Row Entrance, Hover, Press & Delete Animations --- */
+        @keyframes rowEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.99);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .row-enter {
+            opacity: 0;
+            animation: rowEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--enter-delay, 0ms);
+        }
+
+        @keyframes rowAdded {
+            0% {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.97);
+                box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 0 24px rgba(16, 185, 129, 0.25);
+            }
+            60% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 18px rgba(16, 185, 129, 0.14);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: none;
+            }
+        }
+        .row-newly-added {
+            animation: rowAdded 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .watchlist-row {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        opacity 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+        @media (hover: hover) {
+            .watchlist-row:hover {
+                transform: translateY(-2px);
+                border-color: rgba(52, 211, 153, 0.32);
+                box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(52, 211, 153, 0.08);
+            }
+        }
+        .watchlist-row:active {
+            transform: scale(0.99);
+        }
+
+        .watchlist-row.row-deleting {
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0 !important;
+            transform: translateX(-28px) scale(0.97) !important;
+            height: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: -10px !important;
+            border-width: 0 !important;
+            transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1),
+                        opacity 0.2s ease,
+                        height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding 0.24s ease,
+                        margin 0.24s ease,
+                        border-width 0.2s ease;
+        }
+
+        /* --- Checkbox Pop, Stroke Draw & Sweeping Strikethrough --- */
+        @keyframes checkPop {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            55% { transform: scale(1.12); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animate-check-pop {
+            animation: checkPop 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes checkDraw {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .check-path-draw {
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+            animation: checkDraw 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+        }
+
+        .title-strike {
+            background-image: linear-gradient(currentColor, currentColor);
+            background-position: 0% 56%;
+            background-repeat: no-repeat;
+            background-size: 0% 1.5px;
+            transition: background-size 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+        }
+        .title-strike.is-checked {
+            background-size: 100% 1.5px;
+        }
+
+        /* --- Poster Shimmer & Smooth Fade-In --- */
+        @keyframes posterShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .poster-slot {
+            position: relative;
+            background: linear-gradient(110deg, #121216 25%, #23232b 50%, #121216 75%);
+            background-size: 200% 100%;
+            animation: posterShimmer 1.6s linear infinite;
+        }
+        .poster-slot.poster-ready {
+            animation: none;
+            background: #09090b;
+        }
+        .poster-img {
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .poster-img.is-loaded {
+            opacity: 1;
+        }
+
+        /* --- Progress Bar Sheen --- */
+        #progressBarFill {
+            position: relative;
+            overflow: hidden;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes progressSweep {
+            0% { transform: translateX(-120%); opacity: 0; }
+            25% { opacity: 0.7; }
+            100% { transform: translateX(220%); opacity: 0; }
+        }
+        #progressBarFill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        #progressBarFill.progress-shimmer::after {
+            animation: progressSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* --- Spring Modals & Lightbox Transitions --- */
+        .modal-backdrop {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .modal-backdrop.is-open {
+            opacity: 1;
+        }
+        .modal-panel {
+            opacity: 0;
+            transform: scale(0.94) translateY(10px);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        .modal-backdrop.is-open .modal-panel {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .lightbox-panel {
+            opacity: 0;
+            transform: scale(0.86) translateY(8px);
+            transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.18), opacity 0.22s ease;
+        }
+        .modal-backdrop.is-open .lightbox-panel {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* --- Stacked & Off-Centered OTT App Icons (Fans out on Row Hover) --- */
         .ott-stack {
             position: relative;
             display: inline-flex;
             align-items: center;
             height: 28px;
             width: var(--rest-w, 26px);
-            transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
             vertical-align: middle;
         }
         .ott-stack:hover,
@@ -97,7 +269,7 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 0 1.5px #18181b;
             transform: translate(var(--rest-x, 0px), var(--rest-y, 0px)) scale(var(--rest-scale, 1)) rotate(var(--rest-rot, 0deg));
             opacity: var(--rest-opacity, 1);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
             transform-origin: center center;
         }
         .ott-stack:hover .ott-stack-item,
@@ -122,11 +294,35 @@
             justify-content: center;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 0 1.5px #18181b;
             transform: translate(var(--rest-x, 0px), var(--rest-y, 0px));
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .ott-stack:hover .ott-extra-badge,
         .ott-stack:focus-visible .ott-extra-badge {
             transform: translate(var(--hover-x, 0px), 0px);
+        }
+        @media (hover: hover) {
+            .watchlist-row:hover .ott-stack {
+                width: var(--hover-w, 26px);
+            }
+            .watchlist-row:hover .ott-stack-item {
+                transform: translate(var(--hover-x, 0px), 0px) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            .watchlist-row:hover .ott-extra-badge {
+                transform: translate(var(--hover-x, 0px), 0px);
+            }
+        }
+
+        /* --- Reduced Motion Accessibility --- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .row-enter, .poster-img {
+                opacity: 1 !important;
+            }
         }
     </style>
     <link rel="manifest" href="manifest.json">
@@ -157,7 +353,7 @@
                     type="button"
                     title="API & OTT Settings"
                     aria-label="API and OTT Settings"
-                    class="inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-400 bg-zinc-900/90 hover:bg-zinc-800 hover:text-zinc-100 border border-zinc-800 transition-all duration-150 cursor-pointer"
+                    class="inline-flex items-center justify-center p-2.5 rounded-xl text-zinc-400 bg-zinc-900/90 hover:bg-zinc-800 hover:text-zinc-100 border border-zinc-800 transition-all duration-150 active:scale-95 cursor-pointer"
                 >
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -167,7 +363,7 @@
                 <button
                     id="openResetModalBtn"
                     type="button"
-                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 bg-zinc-900/90 hover:bg-rose-500/10 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/30 transition-all duration-150 cursor-pointer"
+                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-zinc-400 bg-zinc-900/90 hover:bg-rose-500/10 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/30 transition-all duration-150 active:scale-95 cursor-pointer"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -177,7 +373,7 @@
                 <button
                     id="openAddModalBtn"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-500/20 transition-all duration-150 cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 shadow-lg shadow-emerald-500/20 transition-all duration-150 active:scale-95 cursor-pointer"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -215,7 +411,7 @@
             <div class="w-full h-2.5 bg-zinc-800/80 rounded-full overflow-hidden">
                 <div
                     id="progressBarFill"
-                    class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300 ease-out"
+                    class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
                     style="width: 0%;"
                 ></div>
             </div>
@@ -292,19 +488,19 @@
 
         <!-- Filter Chips -->
         <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-4" aria-label="Filter watchlist">
-            <button data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-100 text-zinc-950">
+            <button data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-100 text-zinc-950">
                 All <span class="ml-1 opacity-70 tabular-nums" data-count="all">27</span>
             </button>
-            <button data-filter="unwatched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+            <button data-filter="unwatched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Unwatched <span class="ml-1 opacity-70 tabular-nums" data-count="unwatched">27</span>
             </button>
-            <button data-filter="watched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+            <button data-filter="watched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Watched <span class="ml-1 opacity-70 tabular-nums" data-count="watched">0</span>
             </button>
-            <button data-filter="movies" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+            <button data-filter="movies" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Movies <span class="ml-1 opacity-70 tabular-nums" data-count="movies">23</span>
             </button>
-            <button data-filter="series" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+            <button data-filter="series" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Series <span class="ml-1 opacity-70 tabular-nums" data-count="series">4</span>
             </button>
         </nav>
@@ -326,7 +522,7 @@
             <button
                 type="button"
                 id="emptyAddBtn"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all active:scale-95 cursor-pointer"
             >
                 + Add Movie
             </button>
@@ -335,8 +531,8 @@
     </div>
 
     <!-- Add / Edit Movie Modal -->
-    <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-        <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
+    <div id="itemModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="modal-panel w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-5">
                 <h2 id="itemModalTitle" class="text-lg font-semibold text-white">Add Movie or Series</h2>
                 <button
@@ -368,7 +564,7 @@
                         <button
                             type="button"
                             id="fetchOmdbBtn"
-                            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <svg id="fetchSpinner" class="hidden w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -501,14 +697,14 @@
                     <button
                         type="button"
                         id="cancelItemModalBtn"
-                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-all active:scale-95 cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         id="saveItemBtn"
-                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all active:scale-95 cursor-pointer"
                     >
                         Save Movie
                     </button>
@@ -518,8 +714,8 @@
     </div>
 
     <!-- Quick OTT Modal (tap OTT stack on any row to view/edit platforms) -->
-    <div id="ottQuickModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl">
+    <div id="ottQuickModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-panel w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl">
             <div class="flex items-start justify-between gap-2 mb-3">
                 <div>
                     <h2 class="text-base font-semibold text-white">Available On (OTT)</h2>
@@ -550,7 +746,7 @@
                 <button
                     type="button"
                     id="saveOttQuickBtn"
-                    class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all active:scale-95 cursor-pointer"
                 >
                     Done
                 </button>
@@ -559,8 +755,8 @@
     </div>
 
     <!-- Poster Lightbox Modal -->
-    <div id="posterLightboxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="relative w-full max-w-xs sm:max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+    <div id="posterLightboxModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="lightbox-panel relative w-full max-w-xs sm:max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
             <button
                 type="button"
                 id="closePosterLightboxBtn"
@@ -582,8 +778,8 @@
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+    <div id="deleteModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-panel w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -600,14 +796,14 @@
                 <button
                     id="cancelDeleteBtn"
                     type="button"
-                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-all active:scale-95 cursor-pointer"
                 >
                     Cancel
                 </button>
                 <button
                     id="confirmDeleteBtn"
                     type="button"
-                    class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition-colors cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition-all active:scale-95 cursor-pointer"
                 >
                     Delete
                 </button>
@@ -616,8 +812,8 @@
     </div>
 
     <!-- Reset Options Modal -->
-    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+    <div id="resetModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-panel w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -633,7 +829,7 @@
                 <button
                     id="uncheckAllBtn"
                     type="button"
-                    class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 transition-colors cursor-pointer"
+                    class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 transition-all active:scale-[0.98] cursor-pointer"
                 >
                     <div class="text-sm font-semibold text-zinc-100">Uncheck all watched items</div>
                     <div class="text-xs text-zinc-500 mt-0.5">Keeps your custom movies &amp; edits, just clears ticks.</div>
@@ -641,7 +837,7 @@
                 <button
                     id="restoreDefaultBtn"
                     type="button"
-                    class="w-full text-left px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-colors cursor-pointer"
+                    class="w-full text-left px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-all active:scale-[0.98] cursor-pointer"
                 >
                     <div class="text-sm font-semibold text-rose-300">Restore default list</div>
                     <div class="text-xs text-rose-400/75 mt-0.5">Reverts back to the original 27 titles &amp; clears ticks.</div>
@@ -651,7 +847,7 @@
                 <button
                     id="cancelResetBtn"
                     type="button"
-                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-all active:scale-95 cursor-pointer"
                 >
                     Cancel
                 </button>
@@ -660,8 +856,8 @@
     </div>
 
     <!-- Settings Modal (OMDb + TMDB OTT Auto-Fetch) -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-        <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
+    <div id="settingsModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="modal-panel w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
@@ -708,7 +904,7 @@
                         <button
                             type="button"
                             id="refreshPostersBtn"
-                            class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Refresh Missing
                         </button>
@@ -724,7 +920,7 @@
                             id="tmdbKeyInput"
                             type="text"
                             placeholder="Paste free TMDB v3 key or v4 token"
-                            class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
                         >
                     </div>
                     <div class="flex items-center justify-between gap-2">
@@ -744,7 +940,7 @@
                         <button
                             type="button"
                             id="refreshOttBtn"
-                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Fetch OTTs
                         </button>
@@ -759,13 +955,13 @@
                     <button
                         type="button"
                         id="cancelSettingsBtn"
-                        class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 transition-all active:scale-95 cursor-pointer"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
-                        class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors cursor-pointer"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-all active:scale-95 cursor-pointer"
                     >
                         Save
                     </button>
@@ -796,6 +992,87 @@
             'highest_rt',
             'title_asc'
         ]);
+
+        // --- Motion & Modal Animation Helpers ---
+        const prefersReducedMotion = () =>
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const modalCloseTimers = new WeakMap();
+        let lastDisplayedPct = null;
+        let pctAnimFrame = null;
+        let isDeletingRow = false;
+
+        function openModalEl(modalEl) {
+            if (!modalEl) return;
+            const pendingTimer = modalCloseTimers.get(modalEl);
+            if (pendingTimer) {
+                clearTimeout(pendingTimer);
+                modalCloseTimers.delete(modalEl);
+            }
+            modalEl.classList.remove('hidden');
+            if (prefersReducedMotion()) {
+                modalEl.classList.add('is-open');
+                return;
+            }
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    modalEl.classList.add('is-open');
+                });
+            });
+        }
+
+        function closeModalEl(modalEl, onDone = null) {
+            if (!modalEl || modalEl.classList.contains('hidden')) return;
+            const pendingTimer = modalCloseTimers.get(modalEl);
+            if (pendingTimer) clearTimeout(pendingTimer);
+
+            modalEl.classList.remove('is-open');
+            if (prefersReducedMotion()) {
+                modalEl.classList.add('hidden');
+                if (onDone) onDone();
+                return;
+            }
+            const timer = setTimeout(() => {
+                modalEl.classList.add('hidden');
+                modalCloseTimers.delete(modalEl);
+                if (onDone) onDone();
+            }, 210);
+            modalCloseTimers.set(modalEl, timer);
+        }
+
+        function animatePercentText(targetPct) {
+            if (pctAnimFrame) cancelAnimationFrame(pctAnimFrame);
+            if (lastDisplayedPct === null || lastDisplayedPct === targetPct || prefersReducedMotion()) {
+                lastDisplayedPct = targetPct;
+                watchedPercentText.textContent = `${targetPct}%`;
+                return;
+            }
+            const startPct = lastDisplayedPct;
+            const diff = targetPct - startPct;
+            const duration = 300;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const t = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                const current = Math.round(startPct + diff * eased);
+                watchedPercentText.textContent = `${current}%`;
+                if (t < 1) {
+                    pctAnimFrame = requestAnimationFrame(tick);
+                } else {
+                    lastDisplayedPct = targetPct;
+                    pctAnimFrame = null;
+                }
+            }
+            pctAnimFrame = requestAnimationFrame(tick);
+        }
+
+        function triggerProgressShimmer() {
+            if (prefersReducedMotion()) return;
+            progressBarFill.classList.remove('progress-shimmer');
+            void progressBarFill.offsetWidth;
+            progressBarFill.classList.add('progress-shimmer');
+        }
 
         // --- Built-in Crisp SVG OTT App Icons ---
         const OTT_PLATFORMS = [
@@ -1136,7 +1413,6 @@
             const extraCount = platforms.length - visible.length;
             const namesLabel = platforms.map(p => p.name).join(', ');
 
-            // Stacked off-centered geometry (each extra icon sits behind & slightly down-right)
             const restOffsets = [
                 { x: 0, y: 0, scale: 1, rot: 0, opacity: 1, z: 30 },
                 { x: 9, y: 3, scale: 0.92, rot: 6, opacity: 0.94, z: 20 },
@@ -1187,7 +1463,7 @@
                         type="button"
                         data-ott-id="${p.id}"
                         title="${escapeHtml(p.name)}"
-                        class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer
+                        class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-medium transition-all active:scale-95 cursor-pointer
                             ${active
                                 ? 'bg-emerald-500/15 border-emerald-400/70 text-white ring-1 ring-emerald-400/30'
                                 : 'bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
@@ -1236,7 +1512,7 @@
                 return {
                     id: `tmdb_${provider.provider_id}`,
                     name: provider.provider_name,
-                    logo: `https://image.tmdb.org/t/p/w92${provider.logo_path}`
+                    logo: `[https://image.tmdb.org/t/p/w92$](https://image.tmdb.org/t/p/w92$){provider.logo_path}`
                 };
             }
             return null;
@@ -1249,7 +1525,7 @@
             const params = new URLSearchParams(paramsObj);
             if (!isBearer) params.set('api_key', key);
             const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
-            const res = await fetch(`https://api.themoviedb.org/3${path}?${params.toString()}`, { headers });
+            const res = await fetch(`[https://api.themoviedb.org/3$](https://api.themoviedb.org/3$){path}?${params.toString()}`, { headers });
             if (!res.ok) {
                 if (res.status === 401) throw new Error('Invalid TMDB API key.');
                 throw new Error(`TMDB error (${res.status}).`);
@@ -1416,24 +1692,48 @@
                     loading="lazy"
                     referrerpolicy="no-referrer"
                     data-poster-img="${item.id}"
-                    class="w-full h-full object-cover transition-transform duration-200 group-hover/poster:scale-105"
+                    class="poster-img w-full h-full object-cover group-hover/poster:scale-105"
                 >
             `;
+        }
+
+        function bindPosterFadeIn(slot) {
+            if (!slot) return;
+            const img = slot.querySelector('img.poster-img');
+            if (!img) {
+                slot.classList.add('poster-ready');
+                return;
+            }
+            const markReady = () => {
+                img.classList.add('is-loaded');
+                slot.classList.add('poster-ready');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                markReady();
+            } else {
+                img.addEventListener('load', markReady, { once: true });
+                img.addEventListener('error', () => {
+                    slot.classList.add('poster-ready');
+                    slot.innerHTML = POSTER_PLACEHOLDER_HTML;
+                }, { once: true });
+            }
         }
 
         function updatePosterInDom(item) {
             const slot = watchlistContainer.querySelector(`.poster-slot[data-id="${item.id}"]`);
             if (!slot) return;
-            slot.innerHTML = renderPosterInner(item);
             const safeUrl = sanitizePosterUrl(item.poster);
+            slot.classList.toggle('poster-ready', !safeUrl);
+            slot.innerHTML = renderPosterInner(item);
             slot.title = safeUrl ? 'View full poster' : 'Tap to retry fetching poster';
             slot.setAttribute('aria-label', safeUrl ? `View ${item.title} poster` : `Fetch ${item.title} poster`);
+            bindPosterFadeIn(slot);
         }
 
         async function queryOmdbPoster(title, year, apiKey) {
             const params = new URLSearchParams({ t: title, apikey: apiKey });
             if (year) params.set('y', year);
-            const res = await fetch(`https://www.omdbapi.com/?${params.toString()}`);
+            const res = await fetch(`[https://www.omdbapi.com/?$](https://www.omdbapi.com/?$){params.toString()}`);
             if (!res.ok) return '';
             const data = await res.json();
             if (data.Response === 'True' && data.Poster && data.Poster !== 'N/A') {
@@ -1555,7 +1855,7 @@
             setFetchStatus('Searching OMDb...', 'info');
 
             try {
-                const url = `https://www.omdbapi.com/?t=${encodeURIComponent(cleanTitleForOmdb(title))}&apikey=${encodeURIComponent(apiKey)}`;
+                const url = `[https://www.omdbapi.com/?t=$](https://www.omdbapi.com/?t=$){encodeURIComponent(cleanTitleForOmdb(title))}&apikey=${encodeURIComponent(apiKey)}`;
                 const res = await fetch(url);
                 if (!res.ok) {
                     if (res.status === 401) {
@@ -1608,7 +1908,6 @@
                     updateFormPosterPreview();
                 }
 
-                // Also fetch OTT providers if user configured a TMDB key
                 if (loadTmdbKey()) {
                     try {
                         const yearMatch = (formRelease.value || '').match(/(19|20)\d{2}/);
@@ -1716,7 +2015,7 @@
         }
 
         // --- Stats & Tab Counts ---
-        function updateStats() {
+        function updateStats(shimmerBar = false) {
             const totalCount = watchlistItems.length;
             const watchedCount = watchlistItems.filter(i => checkedIds.has(i.id)).length;
             const unwatchedCount = totalCount - watchedCount;
@@ -1735,10 +2034,11 @@
             const remainingRuntime = Math.max(0, totalRuntime - watchedRuntime);
 
             watchedCountText.textContent = `${watchedCount} / ${totalCount} watched`;
-            watchedPercentText.textContent = `${pct}%`;
+            animatePercentText(pct);
             runtimeWatchedText.textContent = formatDuration(watchedRuntime);
             runtimeRemainingText.textContent = formatDuration(remainingRuntime);
             progressBarFill.style.width = `${pct}%`;
+            if (shimmerBar && pct > 0) triggerProgressShimmer();
 
             const counts = { all: totalCount, unwatched: unwatchedCount, watched: watchedCount, movies: moviesCount, series: seriesCount };
             Object.entries(counts).forEach(([key, val]) => {
@@ -1791,8 +2091,8 @@
         }
 
         // --- Render ---
-        function renderList(lastToggledId = null) {
-            updateStats();
+        function renderList({ lastToggledId = null, animateEntrance = false, highlightId = null, shimmerBar = false } = {}) {
+            updateStats(shimmerBar);
             const items = getFilteredAndSortedItems();
 
             if (items.length === 0) {
@@ -1803,11 +2103,27 @@
             emptyState.classList.add('hidden');
 
             const showAddedDate = activeSort === 'recently_added' || activeSort === 'oldest_added';
+            const reduceMotion = prefersReducedMotion();
 
-            watchlistContainer.innerHTML = items.map(item => {
+            watchlistContainer.innerHTML = items.map((item, idx) => {
                 const isChecked = checkedIds.has(item.id);
                 const rtClasses = getRtBadgeClasses(item.rtTier);
-                const popClass = item.id === lastToggledId ? 'animate-check-pop' : '';
+                const isJustToggled = item.id === lastToggledId;
+                const popClass = isJustToggled ? 'animate-check-pop' : '';
+                const drawPathClass = isJustToggled && isChecked ? 'check-path-draw' : '';
+
+                let rowAnimClass = '';
+                let rowAnimStyle = '';
+                if (!reduceMotion) {
+                    if (item.id === highlightId) {
+                        rowAnimClass = 'row-newly-added';
+                    } else if (animateEntrance) {
+                        rowAnimClass = 'row-enter';
+                        const delay = Math.min(idx, 14) * 25;
+                        rowAnimStyle = `style="--enter-delay:${delay}ms;"`;
+                    }
+                }
+
                 const typeClasses = item.type === 'Series'
                     ? 'bg-violet-500/15 text-violet-300 border-violet-500/25'
                     : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
@@ -1821,10 +2137,11 @@
                 return `
                     <div
                         data-id="${item.id}"
-                        class="watchlist-row group flex items-start sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer select-none
+                        ${rowAnimStyle}
+                        class="watchlist-row ${rowAnimClass} group flex items-start sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border cursor-pointer select-none
                             ${isChecked
                                 ? 'bg-zinc-900/35 border-zinc-800/50 opacity-65 hover:opacity-90'
-                                : 'bg-zinc-900/80 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-850/90'
+                                : 'bg-zinc-900/80 border-zinc-800/90 hover:bg-zinc-850/90'
                             }"
                     >
                         <!-- Checkbox -->
@@ -1840,7 +2157,7 @@
                         >
                             ${isChecked
                                 ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        <path class="${drawPathClass}" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                    </svg>`
                                 : ''
                             }
@@ -1853,7 +2170,7 @@
                             data-id="${item.id}"
                             title="${hasPoster ? 'View full poster' : 'Tap to retry fetching poster'}"
                             aria-label="${hasPoster ? `View ${escapeHtml(item.title)} poster` : `Fetch ${escapeHtml(item.title)} poster`}"
-                            class="poster-slot group/poster shrink-0 w-11 h-16 sm:w-12 sm:h-[72px] rounded-lg overflow-hidden border border-zinc-800/90 bg-zinc-950 shadow-md shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                            class="poster-slot ${hasPoster ? '' : 'poster-ready'} group/poster shrink-0 w-11 h-16 sm:w-12 sm:h-[72px] rounded-lg overflow-hidden border border-zinc-800/90 shadow-md shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
                         >
                             ${renderPosterInner(item)}
                         </button>
@@ -1862,9 +2179,7 @@
                         <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-sm sm:text-[15px] font-semibold tracking-tight break-words sm:truncate transition-all duration-200
-                                        ${isChecked ? 'line-through text-zinc-400' : 'text-zinc-100 group-hover:text-white'}"
-                                    >
+                                    <span class="title-strike ${isChecked ? 'is-checked text-zinc-400' : 'text-zinc-100 group-hover:text-white'} text-sm sm:text-[15px] font-semibold tracking-tight break-words sm:truncate">
                                         ${escapeHtml(item.title)}
                                     </span>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${typeClasses}">
@@ -1900,7 +2215,7 @@
                                         data-id="${item.id}"
                                         aria-label="Edit ${escapeHtml(item.title)}"
                                         title="Edit"
-                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all active:scale-90 cursor-pointer"
                                     >
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
@@ -1912,7 +2227,7 @@
                                         data-id="${item.id}"
                                         aria-label="Delete ${escapeHtml(item.title)}"
                                         title="Delete"
-                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all active:scale-90 cursor-pointer"
                                     >
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
@@ -1924,14 +2239,17 @@
                     </div>
                 `;
             }).join('');
+
+            watchlistContainer.querySelectorAll('.poster-slot').forEach(bindPosterFadeIn);
         }
 
         // --- Item Actions ---
         function toggleItem(id) {
-            if (checkedIds.has(id)) checkedIds.delete(id);
+            const wasChecked = checkedIds.has(id);
+            if (wasChecked) checkedIds.delete(id);
             else checkedIds.add(id);
             saveCheckedState();
-            renderList(id);
+            renderList({ lastToggledId: id, shimmerBar: !wasChecked });
         }
 
         function openAddModal() {
@@ -1946,8 +2264,8 @@
             formSelectedOtt = [];
             refreshFormOttPicker();
             updateFormPosterPreview();
-            itemModal.classList.remove('hidden');
-            setTimeout(() => formTitle.focus(), 50);
+            openModalEl(itemModal);
+            setTimeout(() => formTitle.focus(), 80);
         }
 
         function openEditModal(id) {
@@ -1968,12 +2286,12 @@
             refreshFormOttPicker();
             updateFormPosterPreview();
             setFetchStatus('');
-            itemModal.classList.remove('hidden');
-            setTimeout(() => formTitle.focus(), 50);
+            openModalEl(itemModal);
+            setTimeout(() => formTitle.focus(), 80);
         }
 
         function closeItemModal() {
-            itemModal.classList.add('hidden');
+            closeModalEl(itemModal);
         }
 
         function openOttQuickModal(id) {
@@ -1983,12 +2301,12 @@
             quickSelectedOtt = Array.isArray(item.ott) ? [...item.ott] : [];
             ottQuickTitle.textContent = item.title;
             refreshQuickOttPicker();
-            ottQuickModal.classList.remove('hidden');
+            openModalEl(ottQuickModal);
         }
 
         function closeOttQuickModal() {
             quickOttItemId = null;
-            ottQuickModal.classList.add('hidden');
+            closeModalEl(ottQuickModal);
         }
 
         function openPosterLightbox(id) {
@@ -2011,36 +2329,55 @@
                 item.rtLabel !== 'TBD' ? `RT ${item.rtLabel}` : '',
                 ottNames ? `On ${ottNames}` : ''
             ].filter(Boolean).join(' • ');
-            posterLightboxModal.classList.remove('hidden');
+            openModalEl(posterLightboxModal);
         }
 
         function closePosterLightbox() {
-            posterLightboxModal.classList.add('hidden');
-            posterLightboxImg.src = '';
+            closeModalEl(posterLightboxModal, () => {
+                posterLightboxImg.src = '';
+            });
         }
 
         function openDeleteModal(id) {
+            if (isDeletingRow) return;
             const item = watchlistItems.find(i => i.id === id);
             if (!item) return;
             pendingDeleteId = id;
             deleteItemName.textContent = item.title;
-            deleteModal.classList.remove('hidden');
+            openModalEl(deleteModal);
         }
 
         function closeDeleteModal() {
             pendingDeleteId = null;
-            deleteModal.classList.add('hidden');
+            closeModalEl(deleteModal);
+        }
+
+        function performAnimatedDelete(idToDelete) {
+            const finalize = () => {
+                watchlistItems = watchlistItems.filter(item => item.id !== idToDelete);
+                checkedIds.delete(idToDelete);
+                saveItemsState();
+                saveCheckedState();
+                isDeletingRow = false;
+                renderList();
+            };
+
+            const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${idToDelete}"]`);
+            if (!rowEl || prefersReducedMotion()) {
+                finalize();
+                return;
+            }
+
+            isDeletingRow = true;
+            rowEl.classList.remove('row-enter', 'row-newly-added');
+            rowEl.style.height = `${rowEl.offsetHeight}px`;
+            void rowEl.offsetHeight;
+            rowEl.classList.add('row-deleting');
+
+            setTimeout(finalize, 270);
         }
 
         // --- Event Listeners ---
-        watchlistContainer.addEventListener('error', (e) => {
-            const img = e.target;
-            if (img && img.tagName === 'IMG' && img.dataset.posterImg) {
-                const slot = img.closest('.poster-slot');
-                if (slot) slot.innerHTML = POSTER_PLACEHOLDER_HTML;
-            }
-        }, true);
-
         watchlistContainer.addEventListener('click', (e) => {
             const actionBtn = e.target.closest('button[data-action]');
             if (actionBtn) {
@@ -2053,7 +2390,7 @@
                 return;
             }
             const row = e.target.closest('.watchlist-row');
-            if (!row) return;
+            if (!row || row.classList.contains('row-deleting')) return;
             toggleItem(Number(row.dataset.id));
         });
 
@@ -2099,6 +2436,7 @@
             };
 
             let targetItem = null;
+            let isNewItem = false;
             if (existingId !== null) {
                 const idx = watchlistItems.findIndex(i => i.id === existingId);
                 if (idx !== -1) {
@@ -2109,11 +2447,12 @@
                 const nextId = watchlistItems.reduce((max, i) => Math.max(max, i.id), 0) + 1;
                 targetItem = { id: nextId, addedAt: Date.now(), ...payload };
                 watchlistItems.push(targetItem);
+                isNewItem = true;
             }
 
             saveItemsState();
             closeItemModal();
-            renderList();
+            renderList({ highlightId: isNewItem && targetItem ? targetItem.id : null });
 
             if (targetItem && !poster) {
                 fetchPosterForItem(targetItem, true).then((fetched) => {
@@ -2178,13 +2517,10 @@
         // Delete Modal Triggers
         document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
         document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-            if (pendingDeleteId === null) return;
-            watchlistItems = watchlistItems.filter(item => item.id !== pendingDeleteId);
-            checkedIds.delete(pendingDeleteId);
-            saveItemsState();
-            saveCheckedState();
+            if (pendingDeleteId === null || isDeletingRow) return;
+            const idToDelete = pendingDeleteId;
             closeDeleteModal();
-            renderList();
+            performAnimatedDelete(idToDelete);
         });
         deleteModal.addEventListener('click', (e) => {
             if (e.target === deleteModal) closeDeleteModal();
@@ -2197,12 +2533,12 @@
             ottRegionSelect.value = loadOttRegion();
             setPosterFetchStatus('');
             setOttFetchStatus('');
-            settingsModal.classList.remove('hidden');
-            setTimeout(() => apiKeyInput.focus(), 50);
+            openModalEl(settingsModal);
+            setTimeout(() => apiKeyInput.focus(), 80);
         });
-        document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
-        document.getElementById('cancelSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
-        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+        document.getElementById('closeSettingsModalBtn').addEventListener('click', () => closeModalEl(settingsModal));
+        document.getElementById('cancelSettingsBtn').addEventListener('click', () => closeModalEl(settingsModal));
+        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeModalEl(settingsModal); });
         refreshPostersBtn.addEventListener('click', () => fetchMissingPosters({ force: true }));
         refreshOttBtn.addEventListener('click', () => {
             saveTmdbKey(tmdbKeyInput.value);
@@ -2215,20 +2551,20 @@
             if (newKey) saveApiKey(newKey);
             saveTmdbKey(tmdbKeyInput.value);
             saveOttRegion(ottRegionSelect.value);
-            settingsModal.classList.add('hidden');
+            closeModalEl(settingsModal);
             fetchMissingPosters();
             if (loadTmdbKey()) fetchMissingOtts();
         });
 
         // Reset Modal Triggers
-        document.getElementById('openResetModalBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
-        document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
-        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) resetModal.classList.add('hidden'); });
+        document.getElementById('openResetModalBtn').addEventListener('click', () => openModalEl(resetModal));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => closeModalEl(resetModal));
+        resetModal.addEventListener('click', (e) => { if (e.target === resetModal) closeModalEl(resetModal); });
 
         document.getElementById('uncheckAllBtn').addEventListener('click', () => {
             checkedIds.clear();
             saveCheckedState();
-            resetModal.classList.add('hidden');
+            closeModalEl(resetModal);
             renderList();
         });
 
@@ -2237,8 +2573,8 @@
             checkedIds.clear();
             saveItemsState();
             saveCheckedState();
-            resetModal.classList.add('hidden');
-            renderList();
+            closeModalEl(resetModal);
+            renderList({ animateEntrance: true });
             fetchMissingPosters();
             if (loadTmdbKey()) fetchMissingOtts();
         });
@@ -2249,22 +2585,22 @@
                 activeFilter = tab.dataset.filter;
                 filterTabs.forEach(t => {
                     t.className = t === tab
-                        ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-100 text-zinc-950'
-                        : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80';
+                        ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-100 text-zinc-950'
+                        : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80';
                 });
-                renderList();
+                renderList({ animateEntrance: true });
             });
         });
 
         categoryFilterSelect.addEventListener('change', (e) => {
             activeCategory = e.target.value;
-            renderList();
+            renderList({ animateEntrance: true });
         });
 
         sortSelect.addEventListener('change', (e) => {
             activeSort = e.target.value;
             saveSortState(activeSort);
-            renderList();
+            renderList({ animateEntrance: true });
         });
 
         searchInput.addEventListener('input', (e) => {
@@ -2288,13 +2624,13 @@
                 closeOttQuickModal();
                 closePosterLightbox();
                 closeDeleteModal();
-                resetModal.classList.add('hidden');
-                settingsModal.classList.add('hidden');
+                closeModalEl(resetModal);
+                closeModalEl(settingsModal);
             }
         });
 
         // Initial Render & Background Fetches
-        renderList();
+        renderList({ animateEntrance: true });
         fetchMissingPosters();
         if (loadTmdbKey()) fetchMissingOtts();
     </script>
