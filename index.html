@@ -64,11 +64,11 @@
             scrollbar-width: none;
         }
 
-        /* --- Row Entrance, Hover, Press, Move & Delete Animations --- */
+        /* --- Row & Grid Card Entrance, Hover, Move & Delete Animations --- */
         @keyframes rowEnter {
             0% {
                 opacity: 0;
-                transform: translateY(10px) scale(0.99);
+                transform: translateY(10px) scale(0.985);
             }
             100% {
                 opacity: 1;
@@ -102,12 +102,13 @@
             animation: rowAdded 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        .watchlist-row {
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        .watchlist-row,
+        .poster-card {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                         background-color 0.2s ease,
                         border-color 0.2s ease,
                         opacity 0.2s ease,
-                        box-shadow 0.2s ease;
+                        box-shadow 0.22s ease;
         }
         @media (hover: hover) {
             .watchlist-row:hover {
@@ -115,9 +116,15 @@
                 border-color: rgba(52, 211, 153, 0.32);
                 box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(52, 211, 153, 0.08);
             }
+            .poster-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(52, 211, 153, 0.4);
+                box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(52, 211, 153, 0.12);
+            }
         }
-        .watchlist-row:active {
-            transform: scale(0.99);
+        .watchlist-row.is-expanded {
+            border-color: rgba(52, 211, 153, 0.38);
+            box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(52, 211, 153, 0.1);
         }
 
         .watchlist-row.row-deleting,
@@ -144,6 +151,35 @@
         }
         .watchlist-row.row-moving-watched {
             transform: translateX(30px) scale(0.97) !important;
+        }
+
+        .poster-card.card-exiting {
+            pointer-events: none;
+            opacity: 0 !important;
+            transform: scale(0.84) translateY(6px) !important;
+            transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
+        }
+
+        /* --- Smooth Inline Description Accordion Drawer --- */
+        .desc-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+        .watchlist-row.is-expanded .desc-drawer {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .desc-drawer-inner {
+            overflow: hidden;
+        }
+        .desc-chevron {
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+        }
+        .watchlist-row.is-expanded .desc-chevron {
+            transform: rotate(180deg);
+            color: #34d399;
         }
 
         /* --- Tab Pulse when Item Moves --- */
@@ -241,7 +277,7 @@
             animation: trashLidPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* --- Poster Shimmer & Smooth Fade-In --- */
+        /* --- Poster & Text Shimmer --- */
         @keyframes posterShimmer {
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
@@ -258,10 +294,15 @@
         }
         .poster-img {
             opacity: 0;
-            transition: opacity 0.3s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.3s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .poster-img.is-loaded {
             opacity: 1;
+        }
+        .shimmer-bar {
+            background: linear-gradient(110deg, #18181b 25%, #27272a 50%, #18181b 75%);
+            background-size: 200% 100%;
+            animation: posterShimmer 1.4s linear infinite;
         }
 
         /* --- Progress Bar Sheen --- */
@@ -308,15 +349,17 @@
         }
         .lightbox-panel {
             opacity: 0;
-            transform: scale(0.86) translateY(8px);
-            transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.18), opacity 0.22s ease;
+            transform: scale(0.88) translateY(8px);
+            transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.18),
+                        opacity 0.22s ease,
+                        max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .modal-backdrop.is-open .lightbox-panel {
             opacity: 1;
             transform: scale(1) translateY(0);
         }
 
-        /* --- Stacked & Off-Centered OTT App Icons (Fans out on Row Hover) --- */
+        /* --- Stacked & Off-Centered OTT App Icons (Fans out on Row/Card Hover) --- */
         .ott-stack {
             position: relative;
             display: inline-flex;
@@ -373,14 +416,17 @@
             transform: translate(var(--hover-x, 0px), 0px);
         }
         @media (hover: hover) {
-            .watchlist-row:hover .ott-stack {
+            .watchlist-row:hover .ott-stack,
+            .poster-card:hover .ott-stack {
                 width: var(--hover-w, 26px);
             }
-            .watchlist-row:hover .ott-stack-item {
+            .watchlist-row:hover .ott-stack-item,
+            .poster-card:hover .ott-stack-item {
                 transform: translate(var(--hover-x, 0px), 0px) scale(1) rotate(0deg);
                 opacity: 1;
             }
-            .watchlist-row:hover .ott-extra-badge {
+            .watchlist-row:hover .ott-extra-badge,
+            .poster-card:hover .ott-extra-badge {
                 transform: translate(var(--hover-x, 0px), 0px);
             }
         }
@@ -416,7 +462,7 @@
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Watchlist</h1>
                 </div>
-                <p class="text-sm text-zinc-400">Ticking a title moves it straight to Watched. Saved automatically.</p>
+                <p class="text-sm text-zinc-400">Tap a title for synopsis, poster for trailer, or checkbox to mark watched.</p>
             </div>
 
             <div class="flex items-center gap-2.5 self-start sm:self-auto">
@@ -492,7 +538,7 @@
             </p>
         </section>
 
-        <!-- Controls: Search + Category Filter + Sort -->
+        <!-- Controls: Search + Category Filter + Sort + View Toggle -->
         <section class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
             <!-- Search Input -->
             <div class="relative sm:col-span-5">
@@ -536,25 +582,38 @@
                 </svg>
             </div>
 
-            <!-- Sort Dropdown -->
-            <div class="relative sm:col-span-4">
-                <select
-                    id="sortSelect"
-                    aria-label="Sort watchlist"
-                    class="w-full appearance-none pl-3.5 pr-8 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
+            <!-- Sort Dropdown + Poster Grid View Toggle Button -->
+            <div class="sm:col-span-4 flex items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                    <select
+                        id="sortSelect"
+                        aria-label="Sort watchlist"
+                        class="w-full appearance-none pl-3.5 pr-8 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
+                    >
+                        <option value="recently_added">Date Added (Newest)</option>
+                        <option value="oldest_added">Date Added (Oldest)</option>
+                        <option value="oldest">Release Order (Oldest)</option>
+                        <option value="newest">Release Order (Newest)</option>
+                        <option value="shortest">Runtime (Shortest)</option>
+                        <option value="longest">Runtime (Longest)</option>
+                        <option value="highest_rt">RT Score (Highest)</option>
+                        <option value="title_asc">Title (A–Z)</option>
+                    </select>
+                    <svg class="w-4 h-4 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+
+                <button
+                    id="viewToggleBtn"
+                    type="button"
+                    title="Switch to Poster Grid View"
+                    aria-label="Switch to Poster Grid View"
+                    aria-pressed="false"
+                    class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-emerald-300 hover:border-emerald-500/40 hover:bg-zinc-800/80 transition-all active:scale-95 cursor-pointer"
                 >
-                    <option value="recently_added">Date Added (Newest)</option>
-                    <option value="oldest_added">Date Added (Oldest)</option>
-                    <option value="oldest">Release Order (Oldest)</option>
-                    <option value="newest">Release Order (Newest)</option>
-                    <option value="shortest">Runtime (Shortest)</option>
-                    <option value="longest">Runtime (Longest)</option>
-                    <option value="highest_rt">RT Score (Highest)</option>
-                    <option value="title_asc">Title (A–Z)</option>
-                </select>
-                <svg class="w-4 h-4 text-zinc-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>
+                    <!-- Icon swapped via JS -->
+                </button>
             </div>
         </section>
 
@@ -574,7 +633,7 @@
             </button>
         </nav>
 
-        <!-- Checklist Container -->
+        <!-- Checklist / Poster Grid Container -->
         <main id="watchlistContainer" class="flex flex-col gap-2.5">
             <!-- Items injected via JS -->
         </main>
@@ -782,7 +841,7 @@
         </div>
     </div>
 
-    <!-- Quick OTT Modal (tap OTT stack on any row to view/edit platforms) -->
+    <!-- Quick OTT Modal (tap OTT stack on any row/card to view/edit platforms) -->
     <div id="ottQuickModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="modal-panel w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-2xl">
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -823,25 +882,99 @@
         </div>
     </div>
 
-    <!-- Poster Lightbox Modal -->
-    <div id="posterLightboxModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="lightbox-panel relative w-full max-w-xs sm:max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+    <!-- Poster & In-App Trailer Lightbox Modal -->
+    <div id="posterLightboxModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
+        <div id="posterLightboxPanel" class="lightbox-panel relative w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl my-auto">
             <button
                 type="button"
                 id="closePosterLightboxBtn"
                 aria-label="Close poster preview"
-                class="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/70 text-zinc-200 hover:text-white hover:bg-black/90 transition-colors cursor-pointer"
+                class="absolute top-3 right-3 z-20 p-1.5 rounded-full bg-black/75 text-zinc-200 hover:text-white hover:bg-black/95 border border-white/10 transition-colors cursor-pointer"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
-            <div class="bg-zinc-950 flex items-center justify-center min-h-[280px] max-h-[70vh] overflow-hidden">
-                <img id="posterLightboxImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-auto max-h-[70vh] object-contain">
+
+            <!-- Poster View -->
+            <div id="lightboxPosterStage" class="bg-zinc-950 flex items-center justify-center min-h-[260px] max-h-[54vh] overflow-hidden relative">
+                <img id="posterLightboxImg" src="" alt="" referrerpolicy="no-referrer" class="w-full h-auto max-h-[54vh] object-contain">
+                <div id="lightboxPosterFallback" class="hidden flex-col items-center justify-center py-14 px-6 text-zinc-600">
+                    <svg class="w-10 h-10 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                    </svg>
+                    <span class="text-xs">Poster unavailable</span>
+                </div>
             </div>
-            <div class="p-4">
-                <h3 id="posterLightboxTitle" class="text-base font-semibold text-white"></h3>
-                <p id="posterLightboxMeta" class="text-xs text-zinc-400 mt-1"></p>
+
+            <!-- In-App YouTube Trailer Stage -->
+            <div id="lightboxTrailerStage" class="hidden bg-black">
+                <div class="relative w-full aspect-video bg-black">
+                    <iframe
+                        id="trailerIframe"
+                        class="w-full h-full border-0"
+                        src=""
+                        title="Official Trailer"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+                <div class="flex items-center justify-between px-4 py-2 bg-zinc-950 border-b border-zinc-800/80 text-[11px]">
+                    <button
+                        type="button"
+                        id="backToPosterBtn"
+                        class="inline-flex items-center gap-1.5 font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                        </svg>
+                        Back to Poster
+                    </button>
+                    <a
+                        id="openYoutubeExternalLink"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-zinc-400 hover:text-emerald-400 transition-colors"
+                    >
+                        Open on YouTube
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info + Synopsis + Watch Trailer Action -->
+            <div class="p-4 sm:p-5 space-y-3">
+                <div>
+                    <h3 id="posterLightboxTitle" class="text-base sm:text-lg font-semibold text-white pr-6"></h3>
+                    <p id="posterLightboxMeta" class="text-xs text-zinc-400 mt-0.5"></p>
+                </div>
+
+                <!-- Synopsis Block -->
+                <div id="lightboxSynopsisBox" class="text-xs text-zinc-300 leading-relaxed space-y-2">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Trailer Action Bar -->
+                <div class="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        id="watchTrailerBtn"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/20 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <svg id="trailerBtnSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <svg id="trailerBtnPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5.14v14l11-7-11-7z"/>
+                        </svg>
+                        <span id="trailerBtnLabel">Watch Trailer</span>
+                    </button>
+                </div>
+                <p id="trailerStatusMsg" class="hidden text-[11px] text-center text-zinc-400"></p>
             </div>
         </div>
     </div>
@@ -936,7 +1069,7 @@
                     </div>
                     <div>
                         <h2 class="text-base font-semibold text-white">API &amp; OTT Settings</h2>
-                        <p class="text-xs text-zinc-400">Details, posters &amp; streaming icons.</p>
+                        <p class="text-xs text-zinc-400">Details, posters, trailers &amp; OTT icons.</p>
                     </div>
                 </div>
                 <button
@@ -981,10 +1114,10 @@
                     <p id="posterFetchStatus" class="hidden text-[11px] mt-2 text-zinc-400"></p>
                 </div>
 
-                <!-- TMDB Key for Auto-Fetching OTT Platforms -->
+                <!-- TMDB Key for Auto-Fetching OTT Platforms & Trailers -->
                 <div class="pt-3 border-t border-zinc-800/80 space-y-2.5">
                     <div>
-                        <label for="tmdbKeyInput" class="block text-xs font-medium text-zinc-300 mb-1">TMDB API Key <span class="text-emerald-400/80 font-normal">(built-in, auto-fetches OTTs)</span></label>
+                        <label for="tmdbKeyInput" class="block text-xs font-medium text-zinc-300 mb-1">TMDB API Key <span class="text-emerald-400/80 font-normal">(built-in, OTTs &amp; trailers)</span></label>
                         <input
                             id="tmdbKeyInput"
                             type="text"
@@ -1016,7 +1149,7 @@
                     </div>
                     <p id="ottFetchStatus" class="hidden text-[11px] text-zinc-400"></p>
                     <p class="text-[10px] text-zinc-500 leading-relaxed">
-                        Streaming availability powered by TMDB / JustWatch. You can also tap any OTT icon to edit manually.
+                        Streaming availability &amp; trailers powered by TMDB / JustWatch. Tap any OTT icon to edit manually.
                     </p>
                 </div>
 
@@ -1047,6 +1180,7 @@
         const TMDB_KEY_STORAGE_KEY = 'movie_watchlist_tmdb_key_v1';
         const OTT_REGION_STORAGE_KEY = 'movie_watchlist_ott_region_v1';
         const SORT_STORAGE_KEY = 'movie_watchlist_sort_v1';
+        const VIEW_STORAGE_KEY = 'movie_watchlist_view_v1';
         const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
         const DEFAULT_TMDB_API_KEY = '5baaffa2cc72b6e4baa92b88c005c27a';
         const POSTER_RETRY_MS = 24 * 60 * 60 * 1000;
@@ -1069,6 +1203,7 @@
 
         const modalCloseTimers = new WeakMap();
         const transitioningIds = new Set();
+        const detailsInFlight = new Map();
         let lastDisplayedPct = null;
         let pctAnimFrame = null;
         let isDeletingRow = false;
@@ -1234,8 +1369,8 @@
         const OTT_BY_ID = Object.fromEntries(OTT_PLATFORMS.map(p => [p.id, p]));
 
         const POSTER_PLACEHOLDER_HTML = `
-            <div class="w-full h-full flex items-center justify-center bg-zinc-950/90 text-zinc-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <div class="w-full h-full flex flex-col items-center justify-center bg-zinc-950/90 text-zinc-600 p-2 text-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
                 </svg>
             </div>
@@ -1332,6 +1467,21 @@
             } catch (err) {}
         }
 
+        function loadViewState() {
+            try {
+                const stored = localStorage.getItem(VIEW_STORAGE_KEY);
+                return stored === 'grid' ? 'grid' : 'list';
+            } catch (err) {
+                return 'list';
+            }
+        }
+
+        function saveViewState(viewValue) {
+            try {
+                localStorage.setItem(VIEW_STORAGE_KEY, viewValue);
+            } catch (err) {}
+        }
+
         function loadTmdbKey() {
             try {
                 const stored = (localStorage.getItem(TMDB_KEY_STORAGE_KEY) || '').trim();
@@ -1366,7 +1516,10 @@
         let activeFilter = 'all';
         let activeCategory = 'all';
         let activeSort = loadSortState();
+        let activeView = loadViewState();
         let searchQuery = '';
+        let expandedItemId = null;
+        let lightboxItemId = null;
         let pendingDeleteId = null;
         let isFetchingPosters = false;
         let isFetchingOtts = false;
@@ -1389,6 +1542,7 @@
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const categoryFilterSelect = document.getElementById('categoryFilterSelect');
         const sortSelect = document.getElementById('sortSelect');
+        const viewToggleBtn = document.getElementById('viewToggleBtn');
         sortSelect.value = activeSort;
         const filterTabs = document.querySelectorAll('.filter-tab');
 
@@ -1417,9 +1571,22 @@
         const ottQuickGrid = document.getElementById('ottQuickGrid');
 
         const posterLightboxModal = document.getElementById('posterLightboxModal');
+        const posterLightboxPanel = document.getElementById('posterLightboxPanel');
+        const lightboxPosterStage = document.getElementById('lightboxPosterStage');
+        const lightboxPosterFallback = document.getElementById('lightboxPosterFallback');
         const posterLightboxImg = document.getElementById('posterLightboxImg');
+        const lightboxTrailerStage = document.getElementById('lightboxTrailerStage');
+        const trailerIframe = document.getElementById('trailerIframe');
+        const backToPosterBtn = document.getElementById('backToPosterBtn');
+        const openYoutubeExternalLink = document.getElementById('openYoutubeExternalLink');
         const posterLightboxTitle = document.getElementById('posterLightboxTitle');
         const posterLightboxMeta = document.getElementById('posterLightboxMeta');
+        const lightboxSynopsisBox = document.getElementById('lightboxSynopsisBox');
+        const watchTrailerBtn = document.getElementById('watchTrailerBtn');
+        const trailerBtnSpinner = document.getElementById('trailerBtnSpinner');
+        const trailerBtnPlayIcon = document.getElementById('trailerBtnPlayIcon');
+        const trailerBtnLabel = document.getElementById('trailerBtnLabel');
+        const trailerStatusMsg = document.getElementById('trailerStatusMsg');
 
         const deleteModal = document.getElementById('deleteModal');
         const deleteItemName = document.getElementById('deleteItemName');
@@ -1437,6 +1604,36 @@
         const fetchSpinner = document.getElementById('fetchSpinner');
         const fetchBtnText = document.getElementById('fetchBtnText');
         const fetchStatusMsg = document.getElementById('fetchStatusMsg');
+
+        // --- View Toggle Button UI ---
+        function updateViewToggleUI() {
+            const isGrid = activeView === 'grid';
+            viewToggleBtn.setAttribute('aria-pressed', String(isGrid));
+            viewToggleBtn.title = isGrid ? 'Switch to Compact List View' : 'Switch to Poster Grid View';
+            viewToggleBtn.setAttribute('aria-label', viewToggleBtn.title);
+
+            if (isGrid) {
+                viewToggleBtn.classList.add('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-300');
+                viewToggleBtn.classList.remove('bg-zinc-900/80', 'border-zinc-800', 'text-zinc-400');
+                viewToggleBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                `;
+            } else {
+                viewToggleBtn.classList.remove('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-300');
+                viewToggleBtn.classList.add('bg-zinc-900/80', 'border-zinc-800', 'text-zinc-400');
+                viewToggleBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+                        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+                        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+                        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+                    </svg>
+                `;
+            }
+        }
+        updateViewToggleUI();
 
         // --- LocalStorage & OTT Helpers ---
         function loadApiKey() {
@@ -1630,13 +1827,15 @@
             return res.json();
         }
 
-        async function fetchOttForTitle(title, type, year) {
-            const key = loadTmdbKey();
-            if (!key) return null;
-            const cleanTitle = cleanTitleForOmdb(title);
-            if (!cleanTitle) return [];
+        async function resolveTmdbEntity(item) {
+            if (item && item.tmdbId && item.tmdbMedia) {
+                return { id: item.tmdbId, media: item.tmdbMedia };
+            }
+            const cleanTitle = cleanTitleForOmdb(item.title);
+            if (!cleanTitle) return null;
+            const year = getYearForPosterSearch(item);
+            const mediaType = item.type === 'Series' ? 'tv' : 'movie';
 
-            const mediaType = type === 'Series' ? 'tv' : 'movie';
             const searchParams = { query: cleanTitle };
             if (year && mediaType === 'movie') searchParams.year = year;
 
@@ -1649,10 +1848,41 @@
             }
 
             const firstMatch = searchData?.results?.[0];
-            if (!firstMatch) return [];
+            if (!firstMatch) return null;
 
             const resolvedMedia = firstMatch.title ? 'movie' : 'tv';
-            const provData = await tmdbFetchJson(`/${resolvedMedia}/${firstMatch.id}/watch/providers`);
+            item.tmdbId = firstMatch.id;
+            item.tmdbMedia = resolvedMedia;
+            return { id: firstMatch.id, media: resolvedMedia };
+        }
+
+        async function fetchOttForTitle(title, type, year, itemRef = null) {
+            const key = loadTmdbKey();
+            if (!key) return null;
+            const cleanTitle = cleanTitleForOmdb(title);
+            if (!cleanTitle) return [];
+
+            let resolved = null;
+            if (itemRef) {
+                resolved = await resolveTmdbEntity(itemRef);
+            } else {
+                const mediaType = type === 'Series' ? 'tv' : 'movie';
+                const searchParams = { query: cleanTitle };
+                if (year && mediaType === 'movie') searchParams.year = year;
+                let searchData = await tmdbFetchJson(`/search/${mediaType}`, searchParams);
+                if ((!searchData || !searchData.results || searchData.results.length === 0) && year && mediaType === 'movie') {
+                    searchData = await tmdbFetchJson(`/search/${mediaType}`, { query: cleanTitle });
+                }
+                if ((!searchData || !searchData.results || searchData.results.length === 0) && mediaType === 'tv') {
+                    searchData = await tmdbFetchJson(`/search/movie`, { query: cleanTitle });
+                }
+                const firstMatch = searchData?.results?.[0];
+                if (firstMatch) resolved = { id: firstMatch.id, media: firstMatch.title ? 'movie' : 'tv' };
+            }
+
+            if (!resolved) return [];
+
+            const provData = await tmdbFetchJson(`/${resolved.media}/${resolved.id}/watch/providers`);
             const region = loadOttRegion();
             const regional = provData?.results?.[region];
             if (!regional) return [];
@@ -1675,6 +1905,184 @@
                 }
             });
             return mapped;
+        }
+
+        // --- Lazy Synopsis / Description Fetching (OMDb first, TMDB fallback) ---
+        async function fetchDetailsForItem(item) {
+            if (item.details && item.details.fetchedAt) return item.details;
+            if (detailsInFlight.has(item.id)) return detailsInFlight.get(item.id);
+
+            const task = (async () => {
+                const cleanTitle = cleanTitleForOmdb(item.title);
+                const year = getYearForPosterSearch(item);
+                const apiKey = loadApiKey();
+
+                let plot = '';
+                let genres = [];
+                let director = '';
+                let actors = '';
+                let imdbRating = '';
+
+                // 1. Try OMDb (short plot)
+                if (apiKey && cleanTitle) {
+                    const tryOmdb = async (y) => {
+                        const params = new URLSearchParams({ t: cleanTitle, plot: 'short', apikey: apiKey });
+                        if (y) params.set('y', y);
+                        const res = await fetch(`https://www.omdbapi.com/?${params.toString()}`);
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        return data.Response === 'True' ? data : null;
+                    };
+
+                    try {
+                        let omdb = year ? await tryOmdb(year) : null;
+                        if (!omdb) omdb = await tryOmdb(null);
+                        if (omdb) {
+                            if (omdb.Plot && omdb.Plot !== 'N/A') plot = omdb.Plot.trim();
+                            if (omdb.Genre && omdb.Genre !== 'N/A') {
+                                genres = omdb.Genre.split(',').map(g => g.trim()).filter(Boolean).slice(0, 4);
+                            }
+                            if (omdb.Director && omdb.Director !== 'N/A') director = omdb.Director.trim();
+                            if (omdb.Actors && omdb.Actors !== 'N/A') actors = omdb.Actors.trim();
+                            if (omdb.imdbRating && omdb.imdbRating !== 'N/A') imdbRating = omdb.imdbRating.trim();
+                        }
+                    } catch (err) {}
+                }
+
+                // 2. Fallback to TMDB overview & credits if plot is still empty
+                if (!plot && loadTmdbKey()) {
+                    try {
+                        const resolved = await resolveTmdbEntity(item);
+                        if (resolved) {
+                            const tmdbDetails = await tmdbFetchJson(`/${resolved.media}/${resolved.id}`, {
+                                append_to_response: 'credits'
+                            });
+                            if (tmdbDetails) {
+                                if (tmdbDetails.overview) plot = tmdbDetails.overview.trim();
+                                if (genres.length === 0 && Array.isArray(tmdbDetails.genres)) {
+                                    genres = tmdbDetails.genres.map(g => g.name).filter(Boolean).slice(0, 4);
+                                }
+                                if (!director && tmdbDetails.credits?.crew) {
+                                    const dirObj = tmdbDetails.credits.crew.find(c => c.job === 'Director');
+                                    if (dirObj?.name) director = dirObj.name;
+                                }
+                                if (!director && Array.isArray(tmdbDetails.created_by) && tmdbDetails.created_by.length > 0) {
+                                    director = tmdbDetails.created_by.map(c => c.name).slice(0, 2).join(', ');
+                                }
+                                if (!actors && Array.isArray(tmdbDetails.credits?.cast)) {
+                                    actors = tmdbDetails.credits.cast.slice(0, 3).map(c => c.name).join(', ');
+                                }
+                                if (!imdbRating && typeof tmdbDetails.vote_average === 'number' && tmdbDetails.vote_average > 0) {
+                                    imdbRating = tmdbDetails.vote_average.toFixed(1);
+                                }
+                            }
+                        }
+                    } catch (err) {}
+                }
+
+                const result = {
+                    plot,
+                    genres,
+                    director,
+                    actors,
+                    imdbRating,
+                    fetchedAt: Date.now()
+                };
+
+                item.details = result;
+                saveItemsState();
+                return result;
+            })();
+
+            detailsInFlight.set(item.id, task);
+            try {
+                return await task;
+            } finally {
+                detailsInFlight.delete(item.id);
+            }
+        }
+
+        function renderDescriptionSkeletonHtml() {
+            return `
+                <div class="space-y-2 py-1">
+                    <div class="h-3 w-11/12 rounded-md shimmer-bar"></div>
+                    <div class="h-3 w-4/5 rounded-md shimmer-bar"></div>
+                    <div class="flex gap-1.5 pt-1">
+                        <div class="h-5 w-14 rounded-md shimmer-bar"></div>
+                        <div class="h-5 w-16 rounded-md shimmer-bar"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDescriptionContentHtml(item, { includeTrailerBtn = true } = {}) {
+            const d = item.details;
+            if (!d) return renderDescriptionSkeletonHtml();
+
+            const hasPlot = Boolean(d.plot);
+            const genresHtml = Array.isArray(d.genres) && d.genres.length > 0
+                ? `<div class="flex flex-wrap items-center gap-1.5">
+                        ${d.genres.map(g => `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-800/90 text-zinc-300 border border-zinc-700/60">${escapeHtml(g)}</span>`).join('')}
+                        ${d.imdbRating ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">★ ${escapeHtml(d.imdbRating)}</span>` : ''}
+                   </div>`
+                : (d.imdbRating ? `<div><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">★ ${escapeHtml(d.imdbRating)}</span></div>` : '');
+
+            const metaBits = [];
+            if (d.director) metaBits.push(`<span class="text-zinc-500">Director:</span> <span class="text-zinc-300">${escapeHtml(d.director)}</span>`);
+            if (d.actors) metaBits.push(`<span class="text-zinc-500">Cast:</span> <span class="text-zinc-300">${escapeHtml(d.actors)}</span>`);
+
+            const trailerQuickBtn = includeTrailerBtn
+                ? `<button
+                        type="button"
+                        data-action="trailer"
+                        data-id="${item.id}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-300 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 transition-all active:scale-95 cursor-pointer shrink-0"
+                    >
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                        Watch Trailer
+                   </button>`
+                : '';
+
+            return `
+                <div class="space-y-2.5">
+                    <p class="text-xs sm:text-[13px] leading-relaxed ${hasPlot ? 'text-zinc-300' : 'text-zinc-500 italic'}">
+                        ${hasPlot ? escapeHtml(d.plot) : 'No synopsis available yet.'}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        ${genresHtml}
+                        ${trailerQuickBtn}
+                    </div>
+                    ${metaBits.length > 0 ? `<div class="text-[11px] leading-relaxed flex flex-wrap gap-x-3 gap-y-1">${metaBits.join('<span class="text-zinc-700">•</span>')}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // --- TMDB Official YouTube Trailer Lookup ---
+        async function fetchTrailerForItem(item) {
+            if (item.trailerKey) return item.trailerKey;
+            if (!loadTmdbKey()) throw new Error('TMDB API key is required for trailers.');
+
+            const resolved = await resolveTmdbEntity(item);
+            if (!resolved) return '';
+
+            const data = await tmdbFetchJson(`/${resolved.media}/${resolved.id}/videos`);
+            const videos = Array.isArray(data?.results) ? data.results : [];
+            const ytVideos = videos.filter(v => v.site === 'YouTube' && v.key);
+            if (ytVideos.length === 0) return '';
+
+            const pick =
+                ytVideos.find(v => v.type === 'Trailer' && v.official) ||
+                ytVideos.find(v => v.type === 'Trailer') ||
+                ytVideos.find(v => v.type === 'Teaser' && v.official) ||
+                ytVideos.find(v => v.type === 'Teaser') ||
+                ytVideos[0];
+
+            if (pick?.key) {
+                item.trailerKey = pick.key;
+                saveItemsState();
+                return pick.key;
+            }
+            return '';
         }
 
         function setOttFetchStatus(message, isError = false) {
@@ -1722,7 +2130,7 @@
                     const batch = queue.slice(i, i + batchSize);
                     const results = await Promise.all(batch.map(async (item) => {
                         const year = getYearForPosterSearch(item);
-                        const otts = await fetchOttForTitle(item.title, item.type, year);
+                        const otts = await fetchOttForTitle(item.title, item.type, year, item);
                         item.ottCheckedAt = Date.now();
                         if (Array.isArray(otts) && otts.length > 0) {
                             item.ott = otts;
@@ -1779,9 +2187,19 @@
             formPosterPlaceholder.classList.remove('hidden');
         });
 
-        function renderPosterInner(item) {
+        function renderPosterInner(item, isGrid = false) {
             const safeUrl = sanitizePosterUrl(item.poster);
-            if (!safeUrl) return POSTER_PLACEHOLDER_HTML;
+            if (!safeUrl) {
+                if (!isGrid) return POSTER_PLACEHOLDER_HTML;
+                return `
+                    <div class="w-full h-full flex flex-col items-center justify-center bg-zinc-950 text-zinc-600 p-4 text-center">
+                        <svg class="w-8 h-8 mb-2 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                        </svg>
+                        <span class="text-[11px] font-medium text-zinc-500 line-clamp-2">${escapeHtml(item.title)}</span>
+                    </div>
+                `;
+            }
             return `
                 <img
                     src="${escapeHtml(safeUrl)}"
@@ -1789,7 +2207,7 @@
                     loading="lazy"
                     referrerpolicy="no-referrer"
                     data-poster-img="${item.id}"
-                    class="poster-img w-full h-full object-cover group-hover/poster:scale-105"
+                    class="poster-img w-full h-full object-cover ${isGrid ? 'group-hover:scale-105' : 'group-hover/poster:scale-105'}"
                 >
             `;
         }
@@ -1821,9 +2239,11 @@
             if (!slot) return;
             const safeUrl = sanitizePosterUrl(item.poster);
             slot.classList.toggle('poster-ready', !safeUrl);
-            slot.innerHTML = renderPosterInner(item);
-            slot.title = safeUrl ? 'View full poster' : 'Tap to retry fetching poster';
-            slot.setAttribute('aria-label', safeUrl ? `View ${item.title} poster` : `Fetch ${item.title} poster`);
+            slot.innerHTML = renderPosterInner(item, activeView === 'grid');
+            if (activeView === 'list') {
+                slot.title = safeUrl ? 'View poster & trailer' : 'Tap to retry fetching poster';
+                slot.setAttribute('aria-label', safeUrl ? `View ${item.title} poster and trailer` : `Fetch ${item.title} poster`);
+            }
             bindPosterFadeIn(slot);
         }
 
@@ -2214,10 +2634,16 @@
             }
         }
 
-        // --- Render ---
+        // --- Render (Supports Compact List View & Letterboxd Poster Grid View) ---
         function renderList({ lastToggledId = null, animateEntrance = false, highlightId = null, shimmerBar = false } = {}) {
             updateStats(shimmerBar);
             const items = getFilteredAndSortedItems();
+
+            if (activeView === 'grid') {
+                watchlistContainer.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-4';
+            } else {
+                watchlistContainer.className = 'flex flex-col gap-2.5';
+            }
 
             if (items.length === 0) {
                 watchlistContainer.innerHTML = '';
@@ -2230,8 +2656,144 @@
             const showAddedDate = activeSort === 'recently_added' || activeSort === 'oldest_added';
             const reduceMotion = prefersReducedMotion();
 
+            if (activeView === 'grid') {
+                watchlistContainer.innerHTML = items.map((item, idx) => {
+                    const isChecked = checkedIds.has(item.id);
+                    const rtClasses = getRtBadgeClasses(item.rtTier);
+                    const hasPoster = Boolean(sanitizePosterUrl(item.poster));
+                    const ottStackHtml = renderOttStackHtml(item);
+
+                    let animClass = '';
+                    let animStyle = '';
+                    if (!reduceMotion) {
+                        if (item.id === highlightId) {
+                            animClass = 'row-newly-added';
+                        } else if (animateEntrance) {
+                            animClass = 'row-enter';
+                            const delay = Math.min(idx, 16) * 22;
+                            animStyle = `style="--enter-delay:${delay}ms;"`;
+                        }
+                    }
+
+                    const typeTag = item.type === 'Series'
+                        ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider bg-violet-500/25 text-violet-200 border border-violet-400/30 backdrop-blur-md">Series</span>'
+                        : '';
+
+                    return `
+                        <article
+                            data-id="${item.id}"
+                            ${animStyle}
+                            class="poster-card ${animClass} group flex flex-col rounded-2xl overflow-hidden border cursor-pointer select-none
+                                ${isChecked
+                                    ? 'bg-zinc-900/50 border-zinc-800/60 opacity-85 hover:opacity-100'
+                                    : 'bg-zinc-900/85 border-zinc-800/90'
+                                }"
+                        >
+                            <!-- 2:3 Poster Frame -->
+                            <div class="relative aspect-[2/3] w-full overflow-hidden bg-zinc-950">
+                                <div
+                                    data-id="${item.id}"
+                                    class="poster-slot ${hasPoster ? '' : 'poster-ready'} w-full h-full"
+                                >
+                                    ${renderPosterInner(item, true)}
+                                </div>
+
+                                <!-- Subtle Top & Bottom Vignettes -->
+                                <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/75 via-black/25 to-transparent"></div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 via-black/35 to-transparent"></div>
+
+                                <!-- Floating OTT Badges (Top-Left) -->
+                                ${ottStackHtml
+                                    ? `<div class="absolute top-2.5 left-2.5 z-10">${ottStackHtml}</div>`
+                                    : ''
+                                }
+
+                                <!-- Quick-Tick Checkbox (Top-Right) -->
+                                <button
+                                    type="button"
+                                    role="checkbox"
+                                    aria-checked="${isChecked}"
+                                    aria-label="${isChecked ? 'Move back to watchlist' : 'Mark as watched'}"
+                                    title="${isChecked ? 'Uncheck (move back to watchlist)' : 'Mark watched'}"
+                                    class="checkbox-toggle absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-lg flex items-center justify-center border backdrop-blur-md transition-all duration-150 active:scale-90 cursor-pointer
+                                        ${isChecked
+                                            ? 'bg-emerald-500 border-emerald-400 text-zinc-950 shadow-md shadow-emerald-500/30'
+                                            : 'bg-black/60 border-white/25 text-white hover:border-emerald-400 hover:bg-black/80'
+                                        }"
+                                >
+                                    ${isChecked
+                                        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                           </svg>`
+                                        : ''
+                                    }
+                                </button>
+
+                                <!-- Bottom Overlay Badges (RT + Series tag) -->
+                                <div class="pointer-events-none absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border backdrop-blur-md ${rtClasses}">
+                                        <span aria-hidden="true">🍅</span>
+                                        ${escapeHtml(item.rtLabel)}
+                                    </span>
+                                    ${typeTag}
+                                </div>
+                            </div>
+
+                            <!-- Card Footer: Title, Year & Edit/Delete -->
+                            <div class="p-2.5 sm:p-3 flex items-start justify-between gap-1.5 flex-1 bg-zinc-900/95">
+                                <div class="min-w-0">
+                                    <div class="title-strike ${isChecked ? 'is-checked text-zinc-400' : 'text-zinc-100 group-hover:text-white'} text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2">
+                                        ${escapeHtml(item.title)}
+                                    </div>
+                                    <div class="text-[11px] text-zinc-500 mt-0.5 truncate">
+                                        ${escapeHtml(item.releaseLabel)}${item.runtimeMin ? ` • ${item.runtimeMin}m` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-0.5 shrink-0 -mr-1">
+                                    <button
+                                        type="button"
+                                        data-action="edit"
+                                        data-id="${item.id}"
+                                        aria-label="Edit ${escapeHtml(item.title)}"
+                                        title="Edit"
+                                        class="edit-btn p-1 rounded-md text-zinc-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors active:scale-90 cursor-pointer"
+                                    >
+                                        <svg class="pencil-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
+                                        </svg>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-action="delete"
+                                        data-id="${item.id}"
+                                        aria-label="Delete ${escapeHtml(item.title)}"
+                                        title="Delete"
+                                        class="delete-btn p-1 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors active:scale-90 cursor-pointer"
+                                    >
+                                        <svg class="trash-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <g class="trash-lid">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/>
+                                            </g>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 11v6M14 11v6"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                watchlistContainer.querySelectorAll('.poster-slot').forEach(bindPosterFadeIn);
+                return;
+            }
+
+            // --- Compact List View with Smooth Inline Description Drawer ---
             watchlistContainer.innerHTML = items.map((item, idx) => {
                 const isChecked = checkedIds.has(item.id);
+                const isExpanded = item.id === expandedItemId;
                 const rtClasses = getRtBadgeClasses(item.rtTier);
                 const isJustToggled = item.id === lastToggledId;
                 const popClass = isJustToggled ? 'animate-check-pop' : '';
@@ -2263,106 +2825,125 @@
                     <div
                         data-id="${item.id}"
                         ${rowAnimStyle}
-                        class="watchlist-row ${rowAnimClass} group flex items-start sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border cursor-pointer select-none
+                        class="watchlist-row ${rowAnimClass} ${isExpanded ? 'is-expanded' : ''} group flex flex-col p-3 sm:p-3.5 rounded-2xl border cursor-pointer select-none
                             ${isChecked
                                 ? 'bg-zinc-900/45 border-zinc-800/60 opacity-80 hover:opacity-100'
                                 : 'bg-zinc-900/80 border-zinc-800/90 hover:bg-zinc-850/90'
                             }"
                     >
-                        <!-- Checkbox -->
-                        <div
-                            role="checkbox"
-                            aria-checked="${isChecked}"
-                            tabindex="0"
-                            class="checkbox-toggle shrink-0 mt-5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 ${popClass}
+                        <!-- Primary Row -->
+                        <div class="flex items-start sm:items-center gap-3">
+                            <!-- Checkbox (Only this marks watched/unwatched) -->
+                            <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked="${isChecked}"
+                                aria-label="${isChecked ? `Uncheck ${escapeHtml(item.title)}` : `Mark ${escapeHtml(item.title)} as watched`}"
+                                title="${isChecked ? 'Move back to watchlist' : 'Mark as watched'}"
+                                class="checkbox-toggle shrink-0 mt-5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 cursor-pointer ${popClass}
+                                    ${isChecked
+                                        ? 'bg-emerald-500 border-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
+                                        : 'bg-zinc-950/60 border-zinc-700 hover:border-emerald-400/80 hover:bg-emerald-500/10'
+                                    }"
+                            >
                                 ${isChecked
-                                    ? 'bg-emerald-500 border-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
-                                    : 'bg-zinc-950/60 border-zinc-700 group-hover:border-emerald-400/70'
-                                }"
-                        >
-                            ${isChecked
-                                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                        <path class="${drawPathClass}" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                   </svg>`
-                                : ''
-                            }
-                        </div>
+                                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                            <path class="${drawPathClass}" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                       </svg>`
+                                    : ''
+                                }
+                            </button>
 
-                        <!-- Movie Poster Thumbnail -->
-                        <button
-                            type="button"
-                            data-action="poster"
-                            data-id="${item.id}"
-                            title="${hasPoster ? 'View full poster' : 'Tap to retry fetching poster'}"
-                            aria-label="${hasPoster ? `View ${escapeHtml(item.title)} poster` : `Fetch ${escapeHtml(item.title)} poster`}"
-                            class="poster-slot ${hasPoster ? '' : 'poster-ready'} group/poster shrink-0 w-11 h-16 sm:w-12 sm:h-[72px] rounded-lg overflow-hidden border border-zinc-800/90 shadow-md shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
-                        >
-                            ${renderPosterInner(item)}
-                        </button>
+                            <!-- Movie Poster Thumbnail -->
+                            <button
+                                type="button"
+                                data-action="poster"
+                                data-id="${item.id}"
+                                title="${hasPoster ? 'View poster & trailer' : 'Tap to fetch poster or watch trailer'}"
+                                aria-label="${hasPoster ? `View ${escapeHtml(item.title)} poster and trailer` : `Fetch ${escapeHtml(item.title)} poster`}"
+                                class="poster-slot ${hasPoster ? '' : 'poster-ready'} group/poster shrink-0 w-11 h-16 sm:w-12 sm:h-[72px] rounded-lg overflow-hidden border border-zinc-800/90 shadow-md shadow-black/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                            >
+                                ${renderPosterInner(item, false)}
+                            </button>
 
-                        <!-- Main Info -->
-                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="title-strike ${isChecked ? 'is-checked text-zinc-400' : 'text-zinc-100 group-hover:text-white'} text-sm sm:text-[15px] font-semibold tracking-tight break-words sm:truncate">
-                                        ${escapeHtml(item.title)}
-                                    </span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${typeClasses}">
-                                        ${escapeHtml(item.type)}
-                                    </span>
+                            <!-- Main Info -->
+                            <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="title-strike ${isChecked ? 'is-checked text-zinc-400' : 'text-zinc-100 group-hover:text-white'} text-sm sm:text-[15px] font-semibold tracking-tight break-words sm:truncate">
+                                            ${escapeHtml(item.title)}
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${typeClasses}">
+                                            ${escapeHtml(item.type)}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs text-zinc-500 mt-0.5 truncate">
+                                        ${escapeHtml(metaLine)}
+                                    </div>
                                 </div>
-                                <div class="text-xs text-zinc-500 mt-0.5 truncate">
-                                    ${escapeHtml(metaLine)}
+
+                                <!-- Badges, OTT Icons & Row Actions -->
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    ${ottStackHtml}
+
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-950/70 text-zinc-300 border border-zinc-800/80 whitespace-nowrap">
+                                        <svg class="w-3 h-3 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                                        </svg>
+                                        ${escapeHtml(item.runtimeLabel)}
+                                    </span>
+
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${rtClasses}">
+                                        <span aria-hidden="true">🍅</span>
+                                        ${escapeHtml(item.rtLabel)}
+                                    </span>
+
+                                    <!-- Edit, Delete & Expand Indicator -->
+                                    <div class="flex items-center gap-1 ml-0.5 pl-1.5 border-l border-zinc-800/80">
+                                        <button
+                                            type="button"
+                                            data-action="edit"
+                                            data-id="${item.id}"
+                                            aria-label="Edit ${escapeHtml(item.title)}"
+                                            title="Edit"
+                                            class="edit-btn p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors active:scale-90 cursor-pointer"
+                                        >
+                                            <svg class="pencil-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
+                                            </svg>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            data-action="delete"
+                                            data-id="${item.id}"
+                                            aria-label="Delete ${escapeHtml(item.title)}"
+                                            title="Delete"
+                                            class="delete-btn p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors active:scale-90 cursor-pointer"
+                                        >
+                                            <svg class="trash-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <g class="trash-lid">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/>
+                                                </g>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 11v6M14 11v6"/>
+                                            </svg>
+                                        </button>
+                                        <span class="desc-chevron p-1 text-zinc-500 group-hover:text-zinc-300" aria-hidden="true">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                            </svg>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Badges, OTT Icons & Row Actions -->
-                            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                ${ottStackHtml}
-
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-950/70 text-zinc-300 border border-zinc-800/80 whitespace-nowrap">
-                                    <svg class="w-3 h-3 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
-                                    </svg>
-                                    ${escapeHtml(item.runtimeLabel)}
-                                </span>
-
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${rtClasses}">
-                                    <span aria-hidden="true">🍅</span>
-                                    ${escapeHtml(item.rtLabel)}
-                                </span>
-
-                                <!-- Edit & Delete Buttons -->
-                                <div class="flex items-center gap-1 ml-0.5 pl-1.5 border-l border-zinc-800/80">
-                                    <button
-                                        type="button"
-                                        data-action="edit"
-                                        data-id="${item.id}"
-                                        aria-label="Edit ${escapeHtml(item.title)}"
-                                        title="Edit"
-                                        class="edit-btn p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors active:scale-90 cursor-pointer"
-                                    >
-                                        <svg class="pencil-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
-                                        </svg>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        data-action="delete"
-                                        data-id="${item.id}"
-                                        aria-label="Delete ${escapeHtml(item.title)}"
-                                        title="Delete"
-                                        class="delete-btn p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors active:scale-90 cursor-pointer"
-                                    >
-                                        <svg class="trash-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <g class="trash-lid">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/>
-                                            </g>
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 11v6M14 11v6"/>
-                                        </svg>
-                                    </button>
+                        <!-- Inline Smooth Slide-Down Description Drawer -->
+                        <div class="desc-drawer">
+                            <div class="desc-drawer-inner">
+                                <div class="desc-drawer-body mt-3 pt-3 border-t border-zinc-800/80 pl-0 sm:pl-9 select-text" data-desc-body="${item.id}">
+                                    ${isExpanded ? renderDescriptionContentHtml(item, { includeTrailerBtn: true }) : ''}
                                 </div>
                             </div>
                         </div>
@@ -2371,6 +2952,47 @@
             }).join('');
 
             watchlistContainer.querySelectorAll('.poster-slot').forEach(bindPosterFadeIn);
+        }
+
+        // --- Accordion Description Toggle (List View) ---
+        async function toggleDescription(id) {
+            const item = watchlistItems.find(i => i.id === id);
+            if (!item) return;
+
+            const prevId = expandedItemId;
+            if (prevId === id) {
+                expandedItemId = null;
+                const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${id}"]`);
+                if (rowEl) rowEl.classList.remove('is-expanded');
+                return;
+            }
+
+            if (prevId !== null) {
+                const prevRow = watchlistContainer.querySelector(`.watchlist-row[data-id="${prevId}"]`);
+                if (prevRow) prevRow.classList.remove('is-expanded');
+            }
+
+            expandedItemId = id;
+            const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${id}"]`);
+            const bodyEl = rowEl ? rowEl.querySelector(`[data-desc-body="${id}"]`) : null;
+            if (!rowEl || !bodyEl) return;
+
+            if (item.details && item.details.fetchedAt) {
+                bodyEl.innerHTML = renderDescriptionContentHtml(item, { includeTrailerBtn: true });
+                requestAnimationFrame(() => rowEl.classList.add('is-expanded'));
+                return;
+            }
+
+            bodyEl.innerHTML = renderDescriptionSkeletonHtml();
+            requestAnimationFrame(() => rowEl.classList.add('is-expanded'));
+
+            await fetchDetailsForItem(item);
+            if (expandedItemId === id) {
+                const freshBody = watchlistContainer.querySelector(`[data-desc-body="${id}"]`);
+                if (freshBody) {
+                    freshBody.innerHTML = renderDescriptionContentHtml(item, { includeTrailerBtn: true });
+                }
+            }
         }
 
         // --- Item Actions ---
@@ -2382,10 +3004,51 @@
             if (isNowChecked) checkedIds.add(id);
             else checkedIds.delete(id);
 
+            if (expandedItemId === id) expandedItemId = null;
+
             saveCheckedState();
             updateStats(isNowChecked);
             pulseFilterTab(isNowChecked ? 'watched' : 'all');
 
+            // Grid View Exit Animation
+            if (activeView === 'grid') {
+                const cardEl = watchlistContainer.querySelector(`.poster-card[data-id="${id}"]`);
+                if (!cardEl || prefersReducedMotion()) {
+                    renderList();
+                    return;
+                }
+                transitioningIds.add(id);
+                const checkboxEl = cardEl.querySelector('.checkbox-toggle');
+                if (checkboxEl) {
+                    checkboxEl.setAttribute('aria-checked', String(isNowChecked));
+                    if (isNowChecked) {
+                        checkboxEl.className = 'checkbox-toggle absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-lg flex items-center justify-center border backdrop-blur-md transition-all duration-150 animate-check-pop bg-emerald-500 border-emerald-400 text-zinc-950 shadow-md shadow-emerald-500/30';
+                        checkboxEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path class="check-path-draw" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+                    } else {
+                        checkboxEl.className = 'checkbox-toggle absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-lg flex items-center justify-center border backdrop-blur-md transition-all duration-150 bg-black/60 border-white/25 text-white';
+                        checkboxEl.innerHTML = '';
+                    }
+                }
+                setTimeout(() => {
+                    if (!cardEl.isConnected) {
+                        transitioningIds.delete(id);
+                        return;
+                    }
+                    cardEl.classList.remove('row-enter', 'row-newly-added');
+                    cardEl.classList.add('card-exiting');
+                    setTimeout(() => {
+                        const stillMounted = cardEl.isConnected;
+                        if (stillMounted) cardEl.remove();
+                        transitioningIds.delete(id);
+                        if (stillMounted && watchlistContainer.children.length === 0) {
+                            renderList();
+                        }
+                    }, 240);
+                }, isNowChecked ? 240 : 100);
+                return;
+            }
+
+            // List View Exit Animation
             const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${id}"]`);
             if (!rowEl || prefersReducedMotion()) {
                 renderList();
@@ -2393,6 +3056,7 @@
             }
 
             transitioningIds.add(id);
+            rowEl.classList.remove('is-expanded');
             const checkboxEl = rowEl.querySelector('.checkbox-toggle');
             const titleEl = rowEl.querySelector('.title-strike');
 
@@ -2497,18 +3161,101 @@
             closeModalEl(ottQuickModal);
         }
 
-        function openPosterLightbox(id) {
+        // --- Poster Lightbox + In-App Trailer Controller ---
+        function resetLightboxToPosterMode() {
+            trailerIframe.src = '';
+            lightboxTrailerStage.classList.add('hidden');
+            lightboxPosterStage.classList.remove('hidden');
+            posterLightboxPanel.classList.remove('max-w-xl');
+            posterLightboxPanel.classList.add('max-w-sm');
+            watchTrailerBtn.classList.remove('hidden');
+            watchTrailerBtn.disabled = false;
+            trailerBtnSpinner.classList.add('hidden');
+            trailerBtnPlayIcon.classList.remove('hidden');
+            trailerBtnLabel.textContent = 'Watch Trailer';
+            trailerStatusMsg.classList.add('hidden');
+            trailerStatusMsg.textContent = '';
+        }
+
+        function showTrailerInLightbox(videoKey) {
+            lightboxPosterStage.classList.add('hidden');
+            lightboxTrailerStage.classList.remove('hidden');
+            posterLightboxPanel.classList.remove('max-w-sm');
+            posterLightboxPanel.classList.add('max-w-xl');
+            watchTrailerBtn.classList.add('hidden');
+            trailerStatusMsg.classList.add('hidden');
+            trailerIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoKey)}?autoplay=1&rel=0`;
+            openYoutubeExternalLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoKey)}`;
+        }
+
+        async function playTrailerForCurrentLightbox() {
+            if (lightboxItemId === null) return;
+            const item = watchlistItems.find(i => i.id === lightboxItemId);
+            if (!item) return;
+
+            watchTrailerBtn.disabled = true;
+            trailerBtnSpinner.classList.remove('hidden');
+            trailerBtnPlayIcon.classList.add('hidden');
+            trailerBtnLabel.textContent = 'Finding official trailer...';
+            trailerStatusMsg.classList.add('hidden');
+
+            try {
+                const key = await fetchTrailerForItem(item);
+                if (lightboxItemId !== item.id) return;
+                if (key) {
+                    showTrailerInLightbox(key);
+                } else {
+                    trailerBtnSpinner.classList.add('hidden');
+                    trailerBtnPlayIcon.classList.remove('hidden');
+                    trailerBtnLabel.textContent = 'Watch Trailer';
+                    watchTrailerBtn.disabled = false;
+                    trailerStatusMsg.textContent = 'No official YouTube trailer found on TMDB yet.';
+                    trailerStatusMsg.classList.remove('hidden');
+                }
+            } catch (err) {
+                if (lightboxItemId !== item.id) return;
+                trailerBtnSpinner.classList.add('hidden');
+                trailerBtnPlayIcon.classList.remove('hidden');
+                trailerBtnLabel.textContent = 'Watch Trailer';
+                watchTrailerBtn.disabled = false;
+                trailerStatusMsg.textContent = err.message || 'Could not load trailer (check DNS or TMDB key).';
+                trailerStatusMsg.classList.remove('hidden');
+            }
+        }
+
+        async function openPosterLightbox(id, { autoPlayTrailer = false } = {}) {
             const item = watchlistItems.find(i => i.id === id);
             if (!item) return;
+
+            lightboxItemId = id;
+            resetLightboxToPosterMode();
+
             const safeUrl = sanitizePosterUrl(item.poster);
-            if (!safeUrl) {
+            if (safeUrl) {
+                posterLightboxImg.src = safeUrl;
+                posterLightboxImg.alt = `${item.title} poster`;
+                posterLightboxImg.classList.remove('hidden');
+                lightboxPosterFallback.classList.add('hidden');
+                lightboxPosterFallback.classList.remove('flex');
+            } else {
+                posterLightboxImg.src = '';
+                posterLightboxImg.classList.add('hidden');
+                lightboxPosterFallback.classList.remove('hidden');
+                lightboxPosterFallback.classList.add('flex');
                 fetchPosterForItem(item, true).then((fetched) => {
-                    if (fetched) saveItemsState();
+                    if (fetched) {
+                        saveItemsState();
+                        if (lightboxItemId === id) {
+                            posterLightboxImg.src = fetched;
+                            posterLightboxImg.alt = `${item.title} poster`;
+                            posterLightboxImg.classList.remove('hidden');
+                            lightboxPosterFallback.classList.add('hidden');
+                            lightboxPosterFallback.classList.remove('flex');
+                        }
+                    }
                 });
-                return;
             }
-            posterLightboxImg.src = safeUrl;
-            posterLightboxImg.alt = `${item.title} poster`;
+
             posterLightboxTitle.textContent = item.title;
             const ottNames = getNormalizedOtts(item).map(p => p.name).join(', ');
             posterLightboxMeta.textContent = [
@@ -2517,11 +3264,30 @@
                 item.rtLabel !== 'TBD' ? `RT ${item.rtLabel}` : '',
                 ottNames ? `On ${ottNames}` : ''
             ].filter(Boolean).join(' • ');
+
+            if (item.details && item.details.fetchedAt) {
+                lightboxSynopsisBox.innerHTML = renderDescriptionContentHtml(item, { includeTrailerBtn: false });
+            } else {
+                lightboxSynopsisBox.innerHTML = renderDescriptionSkeletonHtml();
+                fetchDetailsForItem(item).then(() => {
+                    if (lightboxItemId === id) {
+                        lightboxSynopsisBox.innerHTML = renderDescriptionContentHtml(item, { includeTrailerBtn: false });
+                    }
+                });
+            }
+
             openModalEl(posterLightboxModal);
+
+            if (autoPlayTrailer) {
+                playTrailerForCurrentLightbox();
+            }
         }
 
         function closePosterLightbox() {
+            lightboxItemId = null;
+            trailerIframe.src = '';
             closeModalEl(posterLightboxModal, () => {
+                resetLightboxToPosterMode();
                 posterLightboxImg.src = '';
             });
         }
@@ -2544,11 +3310,25 @@
             const finalize = () => {
                 watchlistItems = watchlistItems.filter(item => item.id !== idToDelete);
                 checkedIds.delete(idToDelete);
+                if (expandedItemId === idToDelete) expandedItemId = null;
                 saveItemsState();
                 saveCheckedState();
                 isDeletingRow = false;
                 renderList();
             };
+
+            if (activeView === 'grid') {
+                const cardEl = watchlistContainer.querySelector(`.poster-card[data-id="${idToDelete}"]`);
+                if (!cardEl || prefersReducedMotion()) {
+                    finalize();
+                    return;
+                }
+                isDeletingRow = true;
+                cardEl.classList.remove('row-enter', 'row-newly-added');
+                cardEl.classList.add('card-exiting');
+                setTimeout(finalize, 240);
+                return;
+            }
 
             const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${idToDelete}"]`);
             if (!rowEl || prefersReducedMotion()) {
@@ -2557,7 +3337,7 @@
             }
 
             isDeletingRow = true;
-            rowEl.classList.remove('row-enter', 'row-newly-added');
+            rowEl.classList.remove('row-enter', 'row-newly-added', 'is-expanded');
             rowEl.style.height = `${rowEl.offsetHeight}px`;
             void rowEl.offsetHeight;
             rowEl.classList.add('row-deleting');
@@ -2567,32 +3347,62 @@
 
         // --- Event Listeners ---
         watchlistContainer.addEventListener('click', (e) => {
+            // 1. Checkbox ONLY marks watched/unwatched
+            const checkboxEl = e.target.closest('.checkbox-toggle');
+            if (checkboxEl) {
+                e.stopPropagation();
+                const container = checkboxEl.closest('.watchlist-row, .poster-card');
+                if (!container) return;
+                toggleItem(Number(container.dataset.id));
+                return;
+            }
+
+            // 2. Specific action buttons (poster, ott, edit, delete, trailer)
             const actionBtn = e.target.closest('button[data-action]');
             if (actionBtn) {
                 e.stopPropagation();
                 const id = Number(actionBtn.dataset.id);
-                if (actionBtn.dataset.action === 'edit') {
+                const action = actionBtn.dataset.action;
+                if (action === 'edit') {
                     triggerIconClickAnim(actionBtn, () => openEditModal(id));
-                }
-                if (actionBtn.dataset.action === 'delete') {
+                } else if (action === 'delete') {
                     triggerIconClickAnim(actionBtn, () => openDeleteModal(id));
+                } else if (action === 'poster') {
+                    openPosterLightbox(id);
+                } else if (action === 'trailer') {
+                    openPosterLightbox(id, { autoPlayTrailer: true });
+                } else if (action === 'ott') {
+                    openOttQuickModal(id);
                 }
-                if (actionBtn.dataset.action === 'poster') openPosterLightbox(id);
-                if (actionBtn.dataset.action === 'ott') openOttQuickModal(id);
                 return;
             }
+
+            // 3. Poster Grid Card tap -> opens Lightbox (Poster + Description + Trailer)
+            const gridCard = e.target.closest('.poster-card');
+            if (gridCard) {
+                if (gridCard.classList.contains('card-exiting')) return;
+                openPosterLightbox(Number(gridCard.dataset.id));
+                return;
+            }
+
+            // 4. List Row tap -> toggles inline description drawer
             const row = e.target.closest('.watchlist-row');
             if (!row || row.classList.contains('row-deleting') || row.classList.contains('row-moving-watched') || row.classList.contains('row-moving-unwatched')) return;
-            toggleItem(Number(row.dataset.id));
+
+            // Avoid collapsing when highlighting text inside the open synopsis
+            if (e.target.closest('.desc-drawer-body') && window.getSelection && window.getSelection().toString().trim()) {
+                return;
+            }
+            toggleDescription(Number(row.dataset.id));
         });
 
-        watchlistContainer.addEventListener('keydown', (e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('checkbox-toggle')) {
-                const row = e.target.closest('.watchlist-row');
-                if (!row) return;
-                e.preventDefault();
-                toggleItem(Number(row.dataset.id));
-            }
+        // View Toggle Button
+        viewToggleBtn.addEventListener('click', () => {
+            activeView = activeView === 'grid' ? 'list' : 'grid';
+            expandedItemId = null;
+            saveViewState(activeView);
+            updateViewToggleUI();
+            renderList({ animateEntrance: true });
         });
 
         // Add / Edit Form Submit
@@ -2632,7 +3442,12 @@
             if (existingId !== null) {
                 const idx = watchlistItems.findIndex(i => i.id === existingId);
                 if (idx !== -1) {
-                    watchlistItems[idx] = { ...watchlistItems[idx], ...payload };
+                    const titleChanged = watchlistItems[idx].title !== title;
+                    watchlistItems[idx] = {
+                        ...watchlistItems[idx],
+                        ...payload,
+                        ...(titleChanged ? { details: null, trailerKey: '', tmdbId: null, tmdbMedia: null } : {})
+                    };
                     targetItem = watchlistItems[idx];
                 }
             } else {
@@ -2654,7 +3469,7 @@
 
             if (targetItem && ott.length === 0 && loadTmdbKey()) {
                 const year = getYearForPosterSearch(targetItem);
-                fetchOttForTitle(targetItem.title, targetItem.type, year).then((otts) => {
+                fetchOttForTitle(targetItem.title, targetItem.type, year, targetItem).then((otts) => {
                     targetItem.ottCheckedAt = Date.now();
                     if (Array.isArray(otts) && otts.length > 0) {
                         targetItem.ott = otts;
@@ -2702,9 +3517,11 @@
             closeOttQuickModal();
         });
 
-        // Poster Lightbox Triggers
+        // Poster Lightbox & Trailer Triggers
         document.getElementById('closePosterLightboxBtn').addEventListener('click', closePosterLightbox);
         posterLightboxModal.addEventListener('click', (e) => { if (e.target === posterLightboxModal) closePosterLightbox(); });
+        watchTrailerBtn.addEventListener('click', playTrailerForCurrentLightbox);
+        backToPosterBtn.addEventListener('click', resetLightboxToPosterMode);
 
         // Delete Modal Triggers
         document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
@@ -2755,6 +3572,7 @@
 
         document.getElementById('uncheckAllBtn').addEventListener('click', () => {
             checkedIds.clear();
+            expandedItemId = null;
             saveCheckedState();
             closeModalEl(resetModal);
             renderList({ animateEntrance: true });
@@ -2763,6 +3581,7 @@
         document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
             watchlistItems = DEFAULT_ITEMS.map(item => ({ ...item, ott: item.ott ? [...item.ott] : [] }));
             checkedIds.clear();
+            expandedItemId = null;
             saveItemsState();
             saveCheckedState();
             closeModalEl(resetModal);
@@ -2775,6 +3594,7 @@
         filterTabs.forEach(tab => {
             tab.addEventListener('click', () => {
                 activeFilter = tab.dataset.filter;
+                expandedItemId = null;
                 filterTabs.forEach(t => {
                     t.className = t === tab
                         ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-100 text-zinc-950'
@@ -2786,6 +3606,7 @@
 
         categoryFilterSelect.addEventListener('change', (e) => {
             activeCategory = e.target.value;
+            expandedItemId = null;
             renderList({ animateEntrance: true });
         });
 
