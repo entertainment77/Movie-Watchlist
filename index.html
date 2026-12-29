@@ -64,7 +64,7 @@
             scrollbar-width: none;
         }
 
-        /* --- Row Entrance, Hover, Press & Delete Animations --- */
+        /* --- Row Entrance, Hover, Press, Move & Delete Animations --- */
         @keyframes rowEnter {
             0% {
                 opacity: 0;
@@ -120,22 +120,40 @@
             transform: scale(0.99);
         }
 
-        .watchlist-row.row-deleting {
+        .watchlist-row.row-deleting,
+        .watchlist-row.row-moving-watched,
+        .watchlist-row.row-moving-unwatched {
             pointer-events: none;
             overflow: hidden;
             opacity: 0 !important;
-            transform: translateX(-28px) scale(0.97) !important;
             height: 0 !important;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
             margin-top: -10px !important;
             border-width: 0 !important;
-            transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1),
-                        opacity 0.2s ease,
-                        height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                        padding 0.24s ease,
-                        margin 0.24s ease,
+            transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1),
+                        opacity 0.22s ease,
+                        height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding 0.26s ease,
+                        margin 0.26s ease,
                         border-width 0.2s ease;
+        }
+        .watchlist-row.row-deleting,
+        .watchlist-row.row-moving-unwatched {
+            transform: translateX(-28px) scale(0.97) !important;
+        }
+        .watchlist-row.row-moving-watched {
+            transform: translateX(30px) scale(0.97) !important;
+        }
+
+        /* --- Tab Pulse when Item Moves --- */
+        @keyframes tabPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .tab-pulse {
+            animation: tabPop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* --- Checkbox Pop, Stroke Draw & Sweeping Strikethrough --- */
@@ -155,7 +173,7 @@
         .check-path-draw {
             stroke-dasharray: 24;
             stroke-dashoffset: 24;
-            animation: checkDraw 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+            animation: checkDraw 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
         }
 
         .title-strike {
@@ -167,6 +185,60 @@
         }
         .title-strike.is-checked {
             background-size: 100% 1.5px;
+        }
+
+        /* --- Pencil & Dustbin Icon Click / Hover Animations --- */
+        @keyframes pencilScribble {
+            0% { transform: rotate(0deg) scale(1); }
+            22% { transform: rotate(-18deg) translate(-1px, -1px) scale(1.16); }
+            48% { transform: rotate(10deg) translate(1px, 0.5px) scale(1.14); }
+            72% { transform: rotate(-10deg) translate(-0.5px, 0) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .edit-btn .pencil-icon {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: 25% 80%;
+        }
+        @media (hover: hover) {
+            .edit-btn:hover .pencil-icon {
+                transform: rotate(-12deg) scale(1.08);
+            }
+        }
+        .edit-btn.is-animating .pencil-icon {
+            animation: pencilScribble 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes trashRattle {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-15deg) scale(1.14); }
+            45% { transform: rotate(13deg) scale(1.14); }
+            70% { transform: rotate(-8deg) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        @keyframes trashLidPop {
+            0% { transform: translateY(0) rotate(0deg); }
+            35% { transform: translateY(-2.6px) rotate(-20deg); }
+            75% { transform: translateY(-1.2px) rotate(-9deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        .delete-btn .trash-icon {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: center bottom;
+        }
+        .delete-btn .trash-lid {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: 4px 6px;
+        }
+        @media (hover: hover) {
+            .delete-btn:hover .trash-lid {
+                transform: translateY(-1.4px) rotate(-14deg);
+            }
+        }
+        .delete-btn.is-animating .trash-icon {
+            animation: trashRattle 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .delete-btn.is-animating .trash-lid {
+            animation: trashLidPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* --- Poster Shimmer & Smooth Fade-In --- */
@@ -344,7 +416,7 @@
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Watchlist</h1>
                 </div>
-                <p class="text-sm text-zinc-400">Add, edit, delete, and tick off movies &amp; series. Saved automatically.</p>
+                <p class="text-sm text-zinc-400">Ticking a title moves it straight to Watched. Saved automatically.</p>
             </div>
 
             <div class="flex items-center gap-2.5 self-start sm:self-auto">
@@ -491,17 +563,14 @@
             <button data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-100 text-zinc-950">
                 All <span class="ml-1 opacity-70 tabular-nums" data-count="all">27</span>
             </button>
-            <button data-filter="unwatched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
-                Unwatched <span class="ml-1 opacity-70 tabular-nums" data-count="unwatched">27</span>
-            </button>
-            <button data-filter="watched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
-                Watched <span class="ml-1 opacity-70 tabular-nums" data-count="watched">0</span>
-            </button>
             <button data-filter="movies" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Movies <span class="ml-1 opacity-70 tabular-nums" data-count="movies">23</span>
             </button>
             <button data-filter="series" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
                 Series <span class="ml-1 opacity-70 tabular-nums" data-count="series">4</span>
+            </button>
+            <button data-filter="watched" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all active:scale-95 cursor-pointer bg-zinc-900 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 border border-zinc-800/80">
+                Watched <span class="ml-1 opacity-70 tabular-nums" data-count="watched">0</span>
             </button>
         </nav>
 
@@ -517,8 +586,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
                 </svg>
             </div>
-            <h3 class="text-sm font-semibold text-zinc-200 mb-1">No matching titles found</h3>
-            <p class="text-xs text-zinc-500 mb-4">Try clearing your filters or add a new movie to your list.</p>
+            <h3 id="emptyStateTitle" class="text-sm font-semibold text-zinc-200 mb-1">No matching titles found</h3>
+            <p id="emptyStateDesc" class="text-xs text-zinc-500 mb-4">Try clearing your filters or add a new movie to your list.</p>
             <button
                 type="button"
                 id="emptyAddBtn"
@@ -832,7 +901,7 @@
                     class="w-full text-left px-4 py-3 rounded-xl bg-zinc-950/70 hover:bg-zinc-800 border border-zinc-800 transition-all active:scale-[0.98] cursor-pointer"
                 >
                     <div class="text-sm font-semibold text-zinc-100">Uncheck all watched items</div>
-                    <div class="text-xs text-zinc-500 mt-0.5">Keeps your custom movies &amp; edits, just clears ticks.</div>
+                    <div class="text-xs text-zinc-500 mt-0.5">Moves everything back to your active watchlist.</div>
                 </button>
                 <button
                     id="restoreDefaultBtn"
@@ -912,14 +981,14 @@
                     <p id="posterFetchStatus" class="hidden text-[11px] mt-2 text-zinc-400"></p>
                 </div>
 
-                <!-- Optional TMDB Key for Auto-Fetching OTT Platforms -->
+                <!-- TMDB Key for Auto-Fetching OTT Platforms -->
                 <div class="pt-3 border-t border-zinc-800/80 space-y-2.5">
                     <div>
-                        <label for="tmdbKeyInput" class="block text-xs font-medium text-zinc-300 mb-1">TMDB API Key <span class="text-zinc-500 font-normal">(optional, auto-fetches OTTs)</span></label>
+                        <label for="tmdbKeyInput" class="block text-xs font-medium text-zinc-300 mb-1">TMDB API Key <span class="text-emerald-400/80 font-normal">(built-in, auto-fetches OTTs)</span></label>
                         <input
                             id="tmdbKeyInput"
                             type="text"
-                            placeholder="Paste free TMDB v3 key or v4 token"
+                            placeholder="TMDB v3 key or v4 token"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
                         >
                     </div>
@@ -947,7 +1016,7 @@
                     </div>
                     <p id="ottFetchStatus" class="hidden text-[11px] text-zinc-400"></p>
                     <p class="text-[10px] text-zinc-500 leading-relaxed">
-                        Without a TMDB key, you can still tag OTT icons anytime in Edit. Streaming availability via TMDB / JustWatch.
+                        Streaming availability powered by TMDB / JustWatch. You can also tap any OTT icon to edit manually.
                     </p>
                 </div>
 
@@ -971,7 +1040,7 @@
     </div>
 
     <script>
-        // --- Storage Keys ---
+        // --- Storage Keys & Built-in Defaults ---
         const ITEMS_STORAGE_KEY = 'movie_watchlist_items_v2';
         const CHECKED_STORAGE_KEY = 'movie_watchlist_checked_v2';
         const API_KEY_STORAGE_KEY = 'movie_watchlist_omdb_key_v1';
@@ -979,6 +1048,7 @@
         const OTT_REGION_STORAGE_KEY = 'movie_watchlist_ott_region_v1';
         const SORT_STORAGE_KEY = 'movie_watchlist_sort_v1';
         const DEFAULT_OMDB_API_KEY = 'ca46cc5f';
+        const DEFAULT_TMDB_API_KEY = '5baaffa2cc72b6e4baa92b88c005c27a';
         const POSTER_RETRY_MS = 24 * 60 * 60 * 1000;
         const OTT_RETRY_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -998,6 +1068,7 @@
             window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const modalCloseTimers = new WeakMap();
+        const transitioningIds = new Set();
         let lastDisplayedPct = null;
         let pctAnimFrame = null;
         let isDeletingRow = false;
@@ -1072,6 +1143,28 @@
             progressBarFill.classList.remove('progress-shimmer');
             void progressBarFill.offsetWidth;
             progressBarFill.classList.add('progress-shimmer');
+        }
+
+        function pulseFilterTab(filterName) {
+            if (prefersReducedMotion()) return;
+            const tabEl = document.querySelector(`.filter-tab[data-filter="${filterName}"]`);
+            if (!tabEl) return;
+            tabEl.classList.remove('tab-pulse');
+            void tabEl.offsetWidth;
+            tabEl.classList.add('tab-pulse');
+            setTimeout(() => tabEl.classList.remove('tab-pulse'), 460);
+        }
+
+        function triggerIconClickAnim(btn, callback) {
+            if (!btn || prefersReducedMotion()) {
+                callback();
+                return;
+            }
+            btn.classList.remove('is-animating');
+            void btn.offsetWidth;
+            btn.classList.add('is-animating');
+            setTimeout(callback, 150);
+            setTimeout(() => btn.classList.remove('is-animating'), 400);
         }
 
         // --- Built-in Crisp SVG OTT App Icons ---
@@ -1241,9 +1334,10 @@
 
         function loadTmdbKey() {
             try {
-                return (localStorage.getItem(TMDB_KEY_STORAGE_KEY) || '').trim();
+                const stored = (localStorage.getItem(TMDB_KEY_STORAGE_KEY) || '').trim();
+                return stored || DEFAULT_TMDB_API_KEY;
             } catch (err) {
-                return '';
+                return DEFAULT_TMDB_API_KEY;
             }
         }
 
@@ -1283,6 +1377,9 @@
         // --- DOM Elements ---
         const watchlistContainer = document.getElementById('watchlistContainer');
         const emptyState = document.getElementById('emptyState');
+        const emptyStateTitle = document.getElementById('emptyStateTitle');
+        const emptyStateDesc = document.getElementById('emptyStateDesc');
+        const emptyAddBtn = document.getElementById('emptyAddBtn');
         const watchedCountText = document.getElementById('watchedCountText');
         const watchedPercentText = document.getElementById('watchedPercentText');
         const runtimeWatchedText = document.getElementById('runtimeWatchedText');
@@ -1595,7 +1692,7 @@
             if (isFetchingOtts) return;
             const key = loadTmdbKey();
             if (!key) {
-                if (force) setOttFetchStatus('Add your free TMDB API key first.', true);
+                if (force) setOttFetchStatus('Add your TMDB API key first.', true);
                 return;
             }
 
@@ -1635,7 +1732,7 @@
                     }));
                     foundCount += results.filter(Boolean).length;
                     saveItemsState();
-                    renderList();
+                    if (transitioningIds.size === 0) renderList();
                 }
                 if (force) {
                     setOttFetchStatus(`Updated OTT icons for ${foundCount} of ${queue.length} title(s) (${loadOttRegion()}).`);
@@ -2019,8 +2116,8 @@
             const totalCount = watchlistItems.length;
             const watchedCount = watchlistItems.filter(i => checkedIds.has(i.id)).length;
             const unwatchedCount = totalCount - watchedCount;
-            const moviesCount = watchlistItems.filter(i => i.type === 'Movie').length;
-            const seriesCount = watchlistItems.filter(i => i.type === 'Series').length;
+            const unwatchedMoviesCount = watchlistItems.filter(i => !checkedIds.has(i.id) && i.type === 'Movie').length;
+            const unwatchedSeriesCount = watchlistItems.filter(i => !checkedIds.has(i.id) && i.type === 'Series').length;
             const pct = totalCount > 0 ? Math.round((watchedCount / totalCount) * 100) : 0;
 
             let totalRuntime = 0;
@@ -2040,23 +2137,33 @@
             progressBarFill.style.width = `${pct}%`;
             if (shimmerBar && pct > 0) triggerProgressShimmer();
 
-            const counts = { all: totalCount, unwatched: unwatchedCount, watched: watchedCount, movies: moviesCount, series: seriesCount };
+            const counts = {
+                all: unwatchedCount,
+                movies: unwatchedMoviesCount,
+                series: unwatchedSeriesCount,
+                watched: watchedCount
+            };
             Object.entries(counts).forEach(([key, val]) => {
                 const el = document.querySelector(`[data-count="${key}"]`);
                 if (el) el.textContent = val;
             });
         }
 
-        // --- Filter & Sort ---
+        // --- Filter & Sort (Watched items ONLY appear in the Watched tab) ---
         function getFilteredAndSortedItems() {
             const q = searchQuery.trim().toLowerCase();
 
             const filtered = watchlistItems.filter(item => {
                 const isChecked = checkedIds.has(item.id);
-                if (activeFilter === 'watched' && !isChecked) return false;
-                if (activeFilter === 'unwatched' && isChecked) return false;
-                if (activeFilter === 'movies' && item.type !== 'Movie') return false;
-                if (activeFilter === 'series' && item.type !== 'Series') return false;
+
+                if (activeFilter === 'watched') {
+                    if (!isChecked) return false;
+                } else {
+                    if (isChecked) return false;
+                    if (activeFilter === 'movies' && item.type !== 'Movie') return false;
+                    if (activeFilter === 'series' && item.type !== 'Series') return false;
+                }
+
                 if (activeCategory !== 'all' && item.category !== activeCategory) return false;
                 if (q) {
                     const ottNames = getNormalizedOtts(item).map(p => p.name).join(' ');
@@ -2090,6 +2197,23 @@
             });
         }
 
+        function updateEmptyStateCopy() {
+            const hasActiveSearchOrCat = Boolean(searchQuery.trim()) || activeCategory !== 'all';
+            if (activeFilter === 'watched' && !hasActiveSearchOrCat) {
+                emptyStateTitle.textContent = 'No watched titles yet';
+                emptyStateDesc.textContent = 'Tick off any movie or series in your watchlist and it will move here.';
+                emptyAddBtn.classList.add('hidden');
+            } else if (!hasActiveSearchOrCat && watchlistItems.length > 0 && activeFilter !== 'watched') {
+                emptyStateTitle.textContent = 'All caught up!';
+                emptyStateDesc.textContent = 'Every title here has moved to Watched. Add something new to watch next.';
+                emptyAddBtn.classList.remove('hidden');
+            } else {
+                emptyStateTitle.textContent = 'No matching titles found';
+                emptyStateDesc.textContent = 'Try clearing your filters or add a new movie to your list.';
+                emptyAddBtn.classList.remove('hidden');
+            }
+        }
+
         // --- Render ---
         function renderList({ lastToggledId = null, animateEntrance = false, highlightId = null, shimmerBar = false } = {}) {
             updateStats(shimmerBar);
@@ -2097,6 +2221,7 @@
 
             if (items.length === 0) {
                 watchlistContainer.innerHTML = '';
+                updateEmptyStateCopy();
                 emptyState.classList.remove('hidden');
                 return;
             }
@@ -2140,7 +2265,7 @@
                         ${rowAnimStyle}
                         class="watchlist-row ${rowAnimClass} group flex items-start sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border cursor-pointer select-none
                             ${isChecked
-                                ? 'bg-zinc-900/35 border-zinc-800/50 opacity-65 hover:opacity-90'
+                                ? 'bg-zinc-900/45 border-zinc-800/60 opacity-80 hover:opacity-100'
                                 : 'bg-zinc-900/80 border-zinc-800/90 hover:bg-zinc-850/90'
                             }"
                     >
@@ -2215,9 +2340,9 @@
                                         data-id="${item.id}"
                                         aria-label="Edit ${escapeHtml(item.title)}"
                                         title="Edit"
-                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all active:scale-90 cursor-pointer"
+                                        class="edit-btn p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors active:scale-90 cursor-pointer"
                                     >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <svg class="pencil-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
                                         </svg>
                                     </button>
@@ -2227,10 +2352,15 @@
                                         data-id="${item.id}"
                                         aria-label="Delete ${escapeHtml(item.title)}"
                                         title="Delete"
-                                        class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all active:scale-90 cursor-pointer"
+                                        class="delete-btn p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors active:scale-90 cursor-pointer"
                                     >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                        <svg class="trash-icon w-3.5 h-3.5 overflow-visible" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <g class="trash-lid">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2"/>
+                                            </g>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 11v6M14 11v6"/>
                                         </svg>
                                     </button>
                                 </div>
@@ -2245,11 +2375,69 @@
 
         // --- Item Actions ---
         function toggleItem(id) {
+            if (transitioningIds.has(id)) return;
             const wasChecked = checkedIds.has(id);
-            if (wasChecked) checkedIds.delete(id);
-            else checkedIds.add(id);
+            const isNowChecked = !wasChecked;
+
+            if (isNowChecked) checkedIds.add(id);
+            else checkedIds.delete(id);
+
             saveCheckedState();
-            renderList({ lastToggledId: id, shimmerBar: !wasChecked });
+            updateStats(isNowChecked);
+            pulseFilterTab(isNowChecked ? 'watched' : 'all');
+
+            const rowEl = watchlistContainer.querySelector(`.watchlist-row[data-id="${id}"]`);
+            if (!rowEl || prefersReducedMotion()) {
+                renderList();
+                return;
+            }
+
+            transitioningIds.add(id);
+            const checkboxEl = rowEl.querySelector('.checkbox-toggle');
+            const titleEl = rowEl.querySelector('.title-strike');
+
+            if (isNowChecked) {
+                if (checkboxEl) {
+                    checkboxEl.setAttribute('aria-checked', 'true');
+                    checkboxEl.className = 'checkbox-toggle shrink-0 mt-5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 animate-check-pop bg-emerald-500 border-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30';
+                    checkboxEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path class="check-path-draw" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+                }
+                if (titleEl) {
+                    titleEl.classList.add('is-checked', 'text-zinc-400');
+                    titleEl.classList.remove('text-zinc-100', 'group-hover:text-white');
+                }
+            } else {
+                if (checkboxEl) {
+                    checkboxEl.setAttribute('aria-checked', 'false');
+                    checkboxEl.className = 'checkbox-toggle shrink-0 mt-5 sm:mt-0 w-6 h-6 rounded-lg flex items-center justify-center border transition-all duration-150 bg-zinc-950/60 border-zinc-700';
+                    checkboxEl.innerHTML = '';
+                }
+                if (titleEl) {
+                    titleEl.classList.remove('is-checked', 'text-zinc-400');
+                    titleEl.classList.add('text-zinc-100');
+                }
+            }
+
+            const pauseMs = isNowChecked ? 300 : 120;
+            setTimeout(() => {
+                if (!rowEl.isConnected) {
+                    transitioningIds.delete(id);
+                    return;
+                }
+                rowEl.classList.remove('row-enter', 'row-newly-added');
+                rowEl.style.height = `${rowEl.offsetHeight}px`;
+                void rowEl.offsetHeight;
+                rowEl.classList.add(isNowChecked ? 'row-moving-watched' : 'row-moving-unwatched');
+
+                setTimeout(() => {
+                    const stillMounted = rowEl.isConnected;
+                    if (stillMounted) rowEl.remove();
+                    transitioningIds.delete(id);
+                    if (stillMounted && watchlistContainer.children.length === 0) {
+                        renderList();
+                    }
+                }, 270);
+            }, pauseMs);
         }
 
         function openAddModal() {
@@ -2383,14 +2571,18 @@
             if (actionBtn) {
                 e.stopPropagation();
                 const id = Number(actionBtn.dataset.id);
-                if (actionBtn.dataset.action === 'edit') openEditModal(id);
-                if (actionBtn.dataset.action === 'delete') openDeleteModal(id);
+                if (actionBtn.dataset.action === 'edit') {
+                    triggerIconClickAnim(actionBtn, () => openEditModal(id));
+                }
+                if (actionBtn.dataset.action === 'delete') {
+                    triggerIconClickAnim(actionBtn, () => openDeleteModal(id));
+                }
                 if (actionBtn.dataset.action === 'poster') openPosterLightbox(id);
                 if (actionBtn.dataset.action === 'ott') openOttQuickModal(id);
                 return;
             }
             const row = e.target.closest('.watchlist-row');
-            if (!row || row.classList.contains('row-deleting')) return;
+            if (!row || row.classList.contains('row-deleting') || row.classList.contains('row-moving-watched') || row.classList.contains('row-moving-unwatched')) return;
             toggleItem(Number(row.dataset.id));
         });
 
@@ -2467,7 +2659,7 @@
                     if (Array.isArray(otts) && otts.length > 0) {
                         targetItem.ott = otts;
                         saveItemsState();
-                        renderList();
+                        if (transitioningIds.size === 0) renderList();
                     }
                 }).catch(() => {});
             }
@@ -2485,7 +2677,7 @@
             updateFormPosterPreview();
         });
         document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
-        document.getElementById('emptyAddBtn').addEventListener('click', openAddModal);
+        emptyAddBtn.addEventListener('click', openAddModal);
         document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
         document.getElementById('cancelItemModalBtn').addEventListener('click', closeItemModal);
         itemModal.addEventListener('click', (e) => { if (e.target === itemModal) closeItemModal(); });
@@ -2565,7 +2757,7 @@
             checkedIds.clear();
             saveCheckedState();
             closeModalEl(resetModal);
-            renderList();
+            renderList({ animateEntrance: true });
         });
 
         document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
