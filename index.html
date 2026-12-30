@@ -1920,5 +1920,104 @@
             navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(() => {});
         }
     </script>
+    <!-- Paste this whole block just above </body> in index.html -->
+<script>
+(() => {
+    // ---------- Pick for Me ----------
+    $('openAddModalBtn').insertAdjacentHTML('beforebegin', `<button id="pickForMeBtn" type="button" class="oled-card inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-200 bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-accent-500/40 transition-all active:scale-95 cursor-pointer">🎲 <span id="pickForMeLabel">Pick for Me</span></button>`);
+    trailerStatusMsg.insertAdjacentHTML('beforebegin', `<button type="button" id="pickAgainBtn" class="hidden w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-200 bg-zinc-800 hover:bg-zinc-700 cursor-pointer">Pick another</button>`);
+    let lastPick = null;
+    function pickForMe() {
+        const now = new Date(), month = now.getFullYear() * 100 + now.getMonth() + 1;
+        const source = activeFilter === 'watched' ? watchlistItems : getFilteredAndSortedItems();
+        let pool = source.filter(i => !checkedIds.has(i.id) && i.sortDate <= month);
+        if (!pool.length) {
+            $('pickForMeLabel').textContent = 'Nothing to pick';
+            setTimeout(() => $('pickForMeLabel').textContent = 'Pick for Me', 2000);
+            return;
+        }
+        if (pool.length > 1) pool = pool.filter(i => i.id !== lastPick);
+        lastPick = pool[Math.floor(Math.random() * pool.length)].id;
+        openPosterLightbox(lastPick);
+        $('pickAgainBtn').classList.remove('hidden');
+    }
+    $('pickForMeBtn').addEventListener('click', pickForMe);
+    $('pickAgainBtn').addEventListener('click', pickForMe);
+    new MutationObserver(() => { if (posterLightboxModal.classList.contains('hidden')) $('pickAgainBtn').classList.add('hidden'); })
+        .observe(posterLightboxModal, { attributes: true, attributeFilter: ['class'] });
+
+    // ---------- Live search in Add Movie ----------
+    formTitle.autocomplete = 'off';
+    formTitle.parentElement.insertAdjacentHTML('afterend', '<div id="titleSuggestions" class="hidden mt-1.5 max-h-64 overflow-y-auto rounded-xl bg-zinc-950 border border-zinc-800 divide-y divide-zinc-800/80"></div>');
+    const box = $('titleSuggestions');
+    let timer, seq = 0, results = [], picked = null;
+    const hide = () => { clearTimeout(timer); seq++; box.classList.add('hidden'); };
+    const note = text => { box.innerHTML = `<div class="px-3 py-2.5 text-xs text-zinc-500">${escapeHtml(text)}</div>`; box.classList.remove('hidden'); };
+
+    formTitle.addEventListener('input', () => {
+        hide(); picked = null;
+        const query = formTitle.value.trim(), mine = seq;
+        if (query.length < 2) return;
+        timer = setTimeout(async () => {
+            try {
+                const data = await tmdbFetchJson('/search/multi', { query });
+                if (mine !== seq) return;
+                results = (data?.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv').slice(0, 6);
+                if (!results.length) return note('No matches. You can still type the details yourself.');
+                box.innerHTML = results.map((r, i) => `<button type="button" data-i="${i}" class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-zinc-800 focus:bg-zinc-800 cursor-pointer">${r.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${escapeHtml(r.poster_path)}" alt="" class="w-8 h-12 rounded object-cover shrink-0">` : '<span class="w-8 h-12 rounded bg-zinc-800 shrink-0"></span>'}<span class="min-w-0"><span class="block text-sm text-zinc-100 truncate">${escapeHtml(r.title || r.name)}</span><span class="block text-[11px] text-zinc-500">${(r.release_date || r.first_air_date || '').slice(0, 4) || 'TBD'}, ${r.media_type === 'tv' ? 'Series' : 'Movie'}</span></span></button>`).join('');
+                box.classList.remove('hidden');
+            } catch { if (mine === seq) note('Search failed. Check your connection or TMDB key.'); }
+        }, 350);
+    });
+
+    box.addEventListener('click', async e => {
+        const btn = e.target.closest('button[data-i]');
+        if (!btn) return;
+        const r = results[btn.dataset.i], media = r.media_type, title = r.title || r.name, date = r.release_date || r.first_air_date;
+        hide();
+        const mine = seq;
+        picked = { id: r.id, media, title };
+        formTitle.value = title;
+        formType.value = media === 'tv' ? 'Series' : 'Movie';
+        formRelease.value = date ? new Date(date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
+        formRuntime.value = formRtScore.value = formSubcategory.value = '';
+        formPoster.value = r.poster_path ? `https://image.tmdb.org/t/p/w500${r.poster_path}` : '';
+        formSelectedOtt = []; refreshFormOttPicker(); updateFormPosterPreview(); setFetchStatus('Loading details...');
+        saveItemBtn.disabled = true;
+        try {
+            const info = await tmdbFetchJson(`/${media}/${r.id}`, { append_to_response: 'external_ids,credits' });
+            if (mine !== seq) return;
+            formRuntime.value = info.runtime || '';
+            formSubcategory.value = info.credits?.cast?.[0]?.name || '';
+            const imdb = info.external_ids?.imdb_id || info.imdb_id;
+            const [omdb, otts] = await Promise.all([
+                imdb ? fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdb)}&apikey=${encodeURIComponent(loadApiKey())}`).then(x => x.json()).catch(() => null) : null,
+                fetchOttForTitle(title, formType.value, null, { title, tmdbId: r.id, tmdbMedia: media }).catch(() => [])
+            ]);
+            if (mine !== seq) return;
+            formRtScore.value = omdb?.Ratings?.find(x => x.Source === 'Rotten Tomatoes')?.Value || '';
+            formSelectedOtt = otts || []; refreshFormOttPicker();
+            setFetchStatus('Details filled. Review and save.', 'success');
+        } catch { if (mine === seq) setFetchStatus('Could not load all details. Fill in the rest yourself.', 'warn'); }
+        finally { saveItemBtn.disabled = false; }
+    });
+
+    // Remember the exact title picked, so trailers and synopsis match it
+    document.addEventListener('submit', e => {
+        if (e.target !== itemForm || !picked || picked.title !== formTitle.value.trim()) return;
+        const match = picked, id = Number(formItemId.value);
+        setTimeout(() => {
+            const item = id ? watchlistItems.find(i => i.id === id) : watchlistItems[watchlistItems.length - 1];
+            if (!item) return;
+            Object.assign(item, { tmdbId: match.id, tmdbMedia: match.media, details: null, trailerKey: '' });
+            saveItemsState();
+        });
+    }, true);
+
+    formTitle.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.classList.contains('hidden')) { e.stopPropagation(); hide(); } });
+    new MutationObserver(() => { if (itemModal.classList.contains('hidden')) { hide(); picked = null; saveItemBtn.disabled = false; } })
+        .observe(itemModal, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 </body>
 </html>
