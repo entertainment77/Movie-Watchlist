@@ -1,6 +1,6 @@
 {
-  "name": "Movie Watchlist",
-  "short_name": "Watchlist",
+  "name": "Watchers",
+  "short_name": "Watchers",
   "start_url": "/Movie-Watchlist/",
   "scope": "/Movie-Watchlist/",
   "display": "standalone",
