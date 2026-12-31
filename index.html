@@ -2016,5 +2016,216 @@
         .observe(itemModal, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+    <style>
+.custom-dd-menu {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.custom-dd-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+.custom-dd-btn[aria-expanded="true"] .custom-dd-chevron {
+    transform: rotate(180deg);
+    color: rgb(var(--accent-400));
+}
+.custom-dd-btn[aria-expanded="true"] {
+    border-color: rgb(var(--accent-500) / 0.6);
+    box-shadow: 0 0 0 2px rgb(var(--accent-500) / 0.15);
+}
+#sortDirBtn svg {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#sortDirBtn[data-dir="desc"] svg {
+    transform: rotate(180deg);
+}
+</style>
+
+<script>
+(() => {
+    const SORT_DIR_KEY = 'movie_watchlist_sort_dir_v1';
+    const SORT_OPTIONS = [
+        { value: 'added',   label: 'Date Added',   def: 'desc', ascLabel: 'Oldest first',   descLabel: 'Newest first' },
+        { value: 'release', label: 'Release Date', def: 'asc',  ascLabel: 'Oldest first',   descLabel: 'Newest first' },
+        { value: 'runtime', label: 'Runtime',      def: 'asc',  ascLabel: 'Shortest first', descLabel: 'Longest first' },
+        { value: 'rt',      label: 'RT Score',     def: 'desc', ascLabel: 'Lowest first',   descLabel: 'Highest first' },
+        { value: 'title',   label: 'Title',        def: 'asc',  ascLabel: 'A → Z',          descLabel: 'Z → A' }
+    ];
+    const SORT_BY_VAL = Object.fromEntries(SORT_OPTIONS.map(o => [o.value, o]));
+    const FROM_ACTIVE = {
+        recently_added: { field: 'added',   dir: 'desc' },
+        oldest_added:   { field: 'added',   dir: 'asc'  },
+        oldest:         { field: 'release', dir: 'asc'  },
+        newest:         { field: 'release', dir: 'desc' },
+        shortest:       { field: 'runtime', dir: 'asc'  },
+        longest:        { field: 'runtime', dir: 'desc' },
+        highest_rt:     { field: 'rt',      dir: 'desc' },
+        title_asc:      { field: 'title',   dir: 'asc'  }
+    };
+
+    const init = FROM_ACTIVE[activeSort] || { field: 'release', dir: 'asc' };
+    let sortField = init.field;
+    let sortDir = init.dir;
+    try {
+        const savedDir = localStorage.getItem(SORT_DIR_KEY);
+        if ((sortField === 'rt' || sortField === 'title') && (savedDir === 'asc' || savedDir === 'desc')) {
+            sortDir = savedDir;
+        }
+    } catch {}
+
+    // Extend sorting so RT Score & Title also support reversing direction
+    const baseGetFiltered = getFilteredAndSortedItems;
+    getFilteredAndSortedItems = function () {
+        const items = baseGetFiltered();
+        if (sortField === 'rt' && sortDir === 'asc') {
+            return [...items].sort((a, b) => (a.rtScore ?? Infinity) - (b.rtScore ?? Infinity) || a.id - b.id);
+        }
+        if (sortField === 'title' && sortDir === 'desc') {
+            return [...items].sort((a, b) => b.title.localeCompare(a.title));
+        }
+        return items;
+    };
+
+    // Add Sort Direction Arrow button right beside the List/Grid toggle
+    viewToggleBtn.insertAdjacentHTML('beforebegin', `
+        <button id="sortDirBtn" type="button" data-dir="${sortDir}"
+            class="oled-card shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-accent-300 hover:border-accent-500/40 hover:bg-zinc-800/80 transition-all active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-5 5m5-5l5 5"/>
+            </svg>
+        </button>
+    `);
+    const sortDirBtn = $('sortDirBtn');
+
+    function updateSortDirUI() {
+        const meta = SORT_BY_VAL[sortField];
+        const tip = sortDir === 'asc' ? meta.ascLabel : meta.descLabel;
+        sortDirBtn.dataset.dir = sortDir;
+        sortDirBtn.title = `${meta.label}: ${tip} (click to reverse)`;
+        sortDirBtn.setAttribute('aria-label', sortDirBtn.title);
+    }
+
+    function applySort(animate = true) {
+        const map = {
+            added:   sortDir === 'desc' ? 'recently_added' : 'oldest_added',
+            release: sortDir === 'asc'  ? 'oldest'         : 'newest',
+            runtime: sortDir === 'asc'  ? 'shortest'       : 'longest',
+            rt:      'highest_rt',
+            title:   'title_asc'
+        };
+        activeSort = map[sortField];
+        saveSortState(activeSort);
+        try { localStorage.setItem(SORT_DIR_KEY, sortDir); } catch {}
+        updateSortDirUI();
+        renderList({ animateEntrance: animate });
+    }
+
+    sortDirBtn.addEventListener('click', () => {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        applySort(true);
+    });
+
+    // Custom themed dropdown builder (matches app theme, accent colors & OLED mode)
+    const openMenus = new Set();
+    function closeAllMenus(except = null) {
+        openMenus.forEach(entry => {
+            if (entry === except) return;
+            entry.menu.classList.remove('is-open');
+            entry.btn.setAttribute('aria-expanded', 'false');
+            openMenus.delete(entry);
+        });
+    }
+
+    function enhanceSelect(selectEl, options, getVal, onPick) {
+        const wrap = selectEl.parentElement;
+        selectEl.classList.add('hidden');
+        const oldChevron = wrap.querySelector(':scope > svg');
+        if (oldChevron) oldChevron.classList.add('hidden');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.className = 'custom-dd-btn oled-card w-full flex items-center justify-between gap-2 pl-3.5 pr-3 py-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-sm text-zinc-200 hover:border-zinc-700 focus:outline-none transition-all cursor-pointer';
+        btn.innerHTML = `<span class="custom-dd-label truncate"></span><svg class="custom-dd-chevron w-4 h-4 text-zinc-500 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>`;
+
+        const menu = document.createElement('div');
+        menu.setAttribute('role', 'listbox');
+        menu.className = 'custom-dd-menu oled-card absolute left-0 right-0 top-full mt-1.5 z-40 p-1.5 rounded-xl bg-zinc-900/95 backdrop-blur-md border border-zinc-800 shadow-2xl shadow-black/70 space-y-0.5';
+
+        const labelEl = btn.querySelector('.custom-dd-label');
+        const entry = { btn, menu };
+
+        function sync() {
+            const cur = getVal();
+            const activeOpt = options.find(o => o.value === cur) || options[0];
+            labelEl.textContent = activeOpt.label;
+            menu.innerHTML = options.map(o => {
+                const sel = o.value === cur;
+                return `<button type="button" role="option" aria-selected="${sel}" data-val="${escapeHtml(o.value)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm text-left transition-colors cursor-pointer ${sel ? 'bg-accent-500/15 text-accent-300 font-medium' : 'text-zinc-300 hover:bg-zinc-800/80 hover:text-white'}">
+                    <span class="truncate">${escapeHtml(o.label)}</span>
+                    ${sel ? '<svg class="w-3.5 h-3.5 text-accent-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                </button>`;
+            }).join('');
+        }
+
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const willOpen = !menu.classList.contains('is-open');
+            closeAllMenus(entry);
+            if (willOpen) {
+                sync();
+                menu.classList.add('is-open');
+                btn.setAttribute('aria-expanded', 'true');
+                openMenus.add(entry);
+            } else {
+                closeAllMenus();
+            }
+        });
+
+        menu.addEventListener('click', e => {
+            const optBtn = e.target.closest('button[data-val]');
+            if (!optBtn) return;
+            e.stopPropagation();
+            onPick(optBtn.dataset.val);
+            sync();
+            closeAllMenus();
+        });
+
+        wrap.append(btn, menu);
+        sync();
+    }
+
+    // 1. Upgrade Sort dropdown (5 clean options)
+    enhanceSelect(sortSelect, SORT_OPTIONS, () => sortField, val => {
+        if (val !== sortField) {
+            sortField = val;
+            sortDir = SORT_BY_VAL[val].def;
+            applySort(true);
+        }
+    });
+
+    // 2. Upgrade Category dropdown so both menus match
+    const catOptions = Array.from(categoryFilterSelect.options).map(o => ({ value: o.value, label: o.textContent }));
+    enhanceSelect(categoryFilterSelect, catOptions, () => categoryFilterSelect.value, val => {
+        if (categoryFilterSelect.value !== val) {
+            categoryFilterSelect.value = val;
+            categoryFilterSelect.dispatchEvent(new Event('change'));
+        }
+    });
+
+    document.addEventListener('click', () => closeAllMenus());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllMenus(); });
+
+    updateSortDirUI();
+    if ((sortField === 'rt' && sortDir === 'asc') || (sortField === 'title' && sortDir === 'desc')) {
+        renderList();
+    }
+})();
+</script>
 </body>
 </html>
