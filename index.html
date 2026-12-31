@@ -776,35 +776,7 @@
         const OTT_BY_ID = Object.fromEntries(OTT_PLATFORMS.map(p => [p.id, p]));
         const POSTER_PLACEHOLDER_HTML = `<div class="w-full h-full flex flex-col items-center justify-center bg-zinc-950/90 text-zinc-600 p-2 text-center"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg></div>`;
 
-        const DEFAULT_ITEMS = [
-            { id: 1, title: 'The Last Samurai', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Dec 2003', sortDate: 200312, runtimeMin: 154, runtimeLabel: '154 min (2h 34m)', rtLabel: '83%', rtScore: 83, rtTier: 'high' },
-            { id: 2, title: 'Bronson', type: 'Movie', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: 'Mar 2009', sortDate: 200903, runtimeMin: 92, runtimeLabel: '92 min (1h 32m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
-            { id: 3, title: 'Inglourious Basterds', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Aug 2009', sortDate: 200908, runtimeMin: 153, runtimeLabel: '153 min (2h 33m)', rtLabel: '88%', rtScore: 88, rtTier: 'high' },
-            { id: 4, title: 'Sherlock Holmes', type: 'Movie', category: 'Actors', subcategory: 'Robert Downey Jr.', releaseLabel: 'Dec 2009', sortDate: 200912, runtimeMin: 128, runtimeLabel: '128 min (2h 8m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
-            { id: 5, title: 'Sherlock Holmes: A Game of Shadows', type: 'Movie', category: 'Actors', subcategory: 'Robert Downey Jr.', releaseLabel: 'Dec 2011', sortDate: 201112, runtimeMin: 129, runtimeLabel: '129 min (2h 9m)', rtLabel: '77%', rtScore: 77, rtTier: 'mid' },
-            { id: 6, title: 'The Wolf of Wall Street', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Dec 2013', sortDate: 201312, runtimeMin: 180, runtimeLabel: '180 min (3h 0m)', rtLabel: '83%', rtScore: 83, rtTier: 'high' },
-            { id: 7, title: 'The Revenant', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Dec 2015', sortDate: 201512, runtimeMin: 156, runtimeLabel: '156 min (2h 36m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
-            { id: 8, title: 'Demolition', type: 'Movie', category: 'Actors', subcategory: 'Jake Gyllenhaal', releaseLabel: 'Apr 2016', sortDate: 201604, runtimeMin: 101, runtimeLabel: '101 min (1h 41m)', rtLabel: '58%', rtScore: 58, rtTier: 'low' },
-            { id: 9, title: 'Once Upon a Time in Hollywood', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Jul 2019', sortDate: 201907, runtimeMin: 161, runtimeLabel: '161 min (2h 41m)', rtLabel: '70%', rtScore: 70, rtTier: 'mid' },
-            { id: 10, title: 'Dune', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Oct 2021', sortDate: 202110, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '90%', rtScore: 90, rtTier: 'high' },
-            { id: 11, title: 'Bullet Train', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Aug 2022', sortDate: 202208, runtimeMin: 126, runtimeLabel: '126 min (2h 6m)', rtLabel: '76%', rtScore: 76, rtTier: 'mid' },
-            { id: 12, title: 'Killers of the Flower Moon', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Oct 2023', sortDate: 202310, runtimeMin: 206, runtimeLabel: '206 min (3h 26m)', rtLabel: '84%', rtScore: 84, rtTier: 'high', ott: ['appletv'] },
-            { id: 13, title: 'The Killer', type: 'Movie', category: 'Random', subcategory: 'Fincher 2023', releaseLabel: 'Nov 2023', sortDate: 202311, runtimeMin: 118, runtimeLabel: '118 min (1h 58m)', rtLabel: '61%', rtScore: 61, rtTier: 'mid', ott: ['netflix'] },
-            { id: 14, title: 'Dune: Part Two', type: 'Movie', category: 'Denis Villeneuve', subcategory: '', releaseLabel: 'Mar 2024', sortDate: 202403, runtimeMin: 165, runtimeLabel: '165 min (2h 45m)', rtLabel: '95%', rtScore: 95, rtTier: 'high', ott: ['netflix'] },
-            { id: 15, title: 'G20', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Apr 2025', sortDate: 202504, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: 'Mixed/Low', rtScore: 40, rtTier: 'low', ott: ['prime'] },
-            { id: 16, title: 'F1', type: 'Movie', category: 'Actors', subcategory: 'Brad Pitt', releaseLabel: 'Jun 2025', sortDate: 202506, runtimeMin: 155, runtimeLabel: '155 min (2h 35m)', rtLabel: '~97%', rtScore: 97, rtTier: 'high' },
-            { id: 17, title: 'One Battle After Another', type: 'Movie', category: 'Actors', subcategory: 'Leonardo DiCaprio', releaseLabel: 'Sep 2025', sortDate: 202509, runtimeMin: 160, runtimeLabel: '~160 min (~2h 40m)', rtLabel: '~88%', rtScore: 88, rtTier: 'high' },
-            { id: 18, title: 'Send Help', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Jan 2026', sortDate: 202601, runtimeMin: 113, runtimeLabel: '~113 min (~1h 53m)', rtLabel: '87%', rtScore: 87, rtTier: 'high' },
-            { id: 19, title: 'Crime 101', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Feb 2026', sortDate: 202602, runtimeMin: 140, runtimeLabel: '140 min (2h 20m)', rtLabel: '84%', rtScore: 84, rtTier: 'high' },
-            { id: 20, title: 'In the Grey', type: 'Movie', category: 'Actors', subcategory: 'Jake Gyllenhaal', releaseLabel: 'May 2026', sortDate: 202605, runtimeMin: 97, runtimeLabel: '97 min (1h 37m)', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
-            { id: 21, title: 'Mayday', type: 'Movie', category: 'Actors', subcategory: 'Ryan Reynolds', releaseLabel: 'Sep 2026', sortDate: 202609, runtimeMin: 112, runtimeLabel: '~105–120 min', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
-            { id: 22, title: 'Clayface', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Oct 2026', sortDate: 202610, runtimeMin: 108, runtimeLabel: '108 min (1h 48m)', rtLabel: '94%', rtScore: 94, rtTier: 'high' },
-            { id: 23, title: 'I Play Rocky', type: 'Movie', category: 'Random', subcategory: '', releaseLabel: 'Upcoming/TBD', sortDate: 999999, runtimeMin: null, runtimeLabel: 'TBD', rtLabel: 'TBD', rtScore: null, rtTier: 'muted' },
-            { id: 24, title: 'Mission: Impossible series', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '1996–2025', sortDate: 199605, runtimeMin: null, runtimeLabel: '~110–163 min/film', rtLabel: '42%–94%', rtScore: 80, rtTier: 'high' },
-            { id: 25, title: 'Final Destination series', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2000–2025', sortDate: 200003, runtimeMin: null, runtimeLabel: '~82–100 min/film', rtLabel: '40%–70%', rtScore: 55, rtTier: 'low' },
-            { id: 26, title: 'The Conjuring universe', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2013–2025', sortDate: 201307, runtimeMin: null, runtimeLabel: '~92–134 min/film', rtLabel: '80%–83% main', rtScore: 81, rtTier: 'high' },
-            { id: 27, title: 'John Wick universe', type: 'Series', category: 'Have Nothing to Watch', subcategory: '', releaseLabel: '2014–2025', sortDate: 201410, runtimeMin: null, runtimeLabel: '~101–169 min/film', rtLabel: '81%–93%', rtScore: 87, rtTier: 'high' }
-        ];
+       const DEFAULT_ITEMS = [];
         const DEFAULT_OTT_BY_ID = Object.fromEntries(DEFAULT_ITEMS.filter(i => Array.isArray(i.ott)).map(i => [i.id, i.ott]));
 
         const modalCloseTimers = new WeakMap(), transitioningIds = new Set(), detailsInFlight = new Map();
@@ -1453,7 +1425,7 @@
                 emptyStateDesc.textContent = 'Every title here has moved to Watched. Add something new to watch next.';
                 emptyAddBtn.classList.remove('hidden');
             } else {
-                emptyStateTitle.textContent = 'No matching titles found';
+                emptyStateTitle.textContent = watchlistItems.length ? 'No matching titles found' : 'Your watchlist is empty';
                 emptyStateDesc.textContent = 'Try clearing your filters or add a new movie to your list.';
                 emptyAddBtn.classList.remove('hidden');
             }
@@ -2018,36 +1990,5 @@
     new MutationObserver(() => { if (itemModal.classList.contains('hidden')) { hide(); picked = null; saveItemBtn.disabled = false; } })
         .observe(itemModal, { attributes: true, attributeFilter: ['class'] });
 })();
-</script>
-    <script>
-(() => {
-    restoreDefaultBtn.insertAdjacentHTML('afterend', `<button id="clearAllBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 cursor-pointer">
-        <div id="clearAllTitle" class="text-xs font-semibold text-rose-300">Clear all</div>
-        <div class="text-[11px] text-rose-400/75 mt-0.5">Removes every title from every category.</div>
-    </button>`);
-
-    const btn = $('clearAllBtn'), label = $('clearAllTitle');
-    let timer = null;
-    const disarm = () => { clearTimeout(timer); btn.dataset.armed = '0'; label.textContent = 'Clear all'; };
-
-    btn.addEventListener('click', () => {
-        if (btn.dataset.armed !== '1') {
-            btn.dataset.armed = '1';
-            label.textContent = 'Tap again to delete everything';
-            timer = setTimeout(disarm, 3500);
-            return;
-        }
-        disarm();
-        watchlistItems = [];
-        checkedIds.clear();
-        expandedItemId = null;
-        saveItemsState();
-        saveCheckedState();
-        renderList();
-        dataResetStatus.textContent = 'Watchlist cleared.';
-        dataResetStatus.classList.remove('hidden');
-    });
-})();
-</script>
 </body>
 </html>
