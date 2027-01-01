@@ -2911,6 +2911,22 @@ if (!isConfigured) {
     opacity: 1;
     transform: scale(1);
 }
+        #wpYtMount {
+    position: absolute;
+    left: 0;
+    top: -90px !important;
+    width: 100% !important;
+    height: calc(100% + 180px) !important;
+    pointer-events: none;
+}
+#wpStage.is-paused #wpTapLayer {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
+}
+#wpStage.cc-on #wpYtMount {
+    top: -55px !important;
+    height: calc(100% + 55px) !important;
+}
 </style>
 
 <script>
@@ -2965,6 +2981,7 @@ if (!isConfigured) {
                         </div>
 
                         <div class="flex items-center gap-1 sm:gap-1.5">
+                        <button id="wpCcBtn" type="button" title="Captions (C)" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/10 border border-transparent transition-colors cursor-pointer">CC</button>
                             <button id="wpSpeedBtn" type="button" title="Playback speed" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer tabular-nums">1x</button>
                             <button id="wpFsBtn" type="button" title="Fullscreen (F)" class="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"></button>
                         </div>
@@ -2989,6 +3006,33 @@ if (!isConfigured) {
     const volEl = $id('wpVol');
     const timeEl = $id('wpTime');
     const speedBtn = $id('wpSpeedBtn');
+    const ccBtn = $id('wpCcBtn');
+let ccEnabled = false;
+
+function syncCcUI() {
+    stage.classList.toggle('cc-on', ccEnabled);
+    ccBtn.className = ccEnabled
+        ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-accent-500/20 text-accent-300 border border-accent-500/40 transition-colors cursor-pointer'
+        : 'px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white hover:bg-white/10 border border-transparent transition-colors cursor-pointer';
+}
+
+function applyCaptions() {
+    if (!ytPlayer || typeof ytPlayer.loadModule !== 'function') return;
+    if (ccEnabled) {
+        ytPlayer.loadModule('captions');
+        const setTrack = () => {
+            if (!ccEnabled) return;
+            const tracks = ytPlayer.getOption?.('captions', 'tracklist') || [];
+            const track = tracks.find(t => t.languageCode === 'en') || tracks[0] || { languageCode: 'en' };
+            ytPlayer.setOption('captions', 'track', track);
+        };
+        setTrack();
+        setTimeout(setTrack, 300);
+    } else {
+        ytPlayer.setOption?.('captions', 'track', {});
+        ytPlayer.unloadModule?.('captions');
+    }
+}
     const fsBtn = $id('wpFsBtn');
 
     const ICONS = {
@@ -3084,6 +3128,8 @@ if (!isConfigured) {
         titleEl.textContent = title || 'Trailer';
         speedIdx = 0;
         speedBtn.textContent = '1x';
+        ccEnabled = false;
+        syncCcUI();
         endedOverlay.classList.add('hidden');
         spinner.classList.remove('hidden');
         seekEl.value = 0;
@@ -3093,6 +3139,7 @@ if (!isConfigured) {
         syncPlayUI();
         syncFsUI();
         modal.classList.add('is-open');
+        stage.classList.remove('is-paused');
         showControls();
 
         await loadYTAPI();
@@ -3130,11 +3177,14 @@ if (!isConfigured) {
                     spinner.classList.toggle('hidden', st !== YT.PlayerState.BUFFERING && st !== -1);
                     if (st === YT.PlayerState.PLAYING) {
                         isPlaying = true;
+                        stage.classList.remove('is-paused');
                         endedOverlay.classList.add('hidden');
                         syncPlayUI();
                         showControls();
                     } else if (st === YT.PlayerState.PAUSED) {
                         isPlaying = false;
+                        stage.classList.add('is-paused');
+                        ```[cite: 7]
                         syncPlayUI();
                         stage.classList.remove('controls-hidden');
                         clearTimeout(hideTimer);
@@ -3238,6 +3288,11 @@ if (!isConfigured) {
         const rate = SPEEDS[speedIdx];
         ytPlayer.setPlaybackRate(rate);
         speedBtn.textContent = `${rate}x`;
+        ccBtn.addEventListener('click', () => {
+    ccEnabled = !ccEnabled;
+    syncCcUI();
+    applyCaptions();
+});
     });
 
     fsBtn.addEventListener('click', () => {
@@ -3259,6 +3314,7 @@ if (!isConfigured) {
         else if (e.key === 'ArrowRight') { e.preventDefault(); skip(10); }
         else if (e.key.toLowerCase() === 'm') { muteBtn.click(); }
         else if (e.key.toLowerCase() === 'f') { fsBtn.click(); }
+        else if (e.key.toLowerCase() === 'c') { ccBtn.click(); }
     });
 
     const YT_EMBED_RE = /youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{11})/;
